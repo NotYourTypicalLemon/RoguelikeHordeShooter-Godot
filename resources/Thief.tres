@@ -4,7 +4,6 @@
 
 [resource]
 script = ExtResource("1_aybqi")
-speed = 0.0
-enemy_max_health = 10000000
+enemy_max_health = 100
 attack_dmg = 50
 metadata/_custom_type_script = "uid://bq0uv7twfdl6h"

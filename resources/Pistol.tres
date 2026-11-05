@@ -4,8 +4,7 @@
 
 [resource]
 script = ExtResource("1_vxorv")
-magazine_size = 1000000
+magazine_size = 1000
 fire_interval = 0.01
-bullet_spread = 5.0
 bullet_speed = 300.0
 metadata/_custom_type_script = "uid://bp0dqj66ncn1n"

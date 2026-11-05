@@ -140,13 +140,13 @@ radius = 25.019993
 
 [node name="enemy" type="CharacterBody2D" unique_id=1150907368 groups=["enemy"]]
 z_index = 1
-position = Vector2(0, -12)
 script = ExtResource("1_4gyqm")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=800963195]
 sprite_frames = SubResource("SpriteFrames_sn8xv")
-animation = &"die"
+animation = &"idle"
 autoplay = "idle"
+frame_progress = 0.56169
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1616101832]
 z_index = -1

@@ -195,8 +195,9 @@ animations = [{
 "speed": 12.0
 }]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_sn8xv"]
-radius = 5.5
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_ryrav"]
+radius = 4.5
+height = 16.0
 
 [node name="player" type="CharacterBody2D" unique_id=750423580 groups=["Player"]]
 z_index = 1
@@ -209,10 +210,9 @@ autoplay = "default"
 
 [node name="player_collision" type="CollisionShape2D" parent="." unique_id=1605761423]
 position = Vector2(0.5, 4)
-shape = SubResource("CircleShape2D_sn8xv")
+shape = SubResource("CapsuleShape2D_ryrav")
 
 [node name="player_iframe_after_damaged" type="Timer" parent="." unique_id=561982911]
-wait_time = 0.001
 one_shot = true
 
 [node name="pause_game_after_player_dies" type="Timer" parent="." unique_id=2011809238]

@@ -17,5 +17,6 @@ class_name WeaponData
 @export var bullet_spread: float = 20
 
 
+
 @export_group("Bullet Statistics")
 @export var bullet_speed: float = 800.0

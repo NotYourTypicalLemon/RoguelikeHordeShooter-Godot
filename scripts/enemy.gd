@@ -26,7 +26,7 @@ func _physics_process(delta: float) -> void:
 		if player == null:
 			return
 		var distance = global_position.distance_to(player.global_position)
-		if distance > attack_range_collision.shape.radius and !has_died:
+		if distance > enemy_data.attack_range and !has_died:
 			var direction = global_position.direction_to(player.global_position)
 			velocity = direction * enemy_data.speed
 		else:

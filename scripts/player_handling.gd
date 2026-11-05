@@ -30,6 +30,9 @@ func _physics_process(delta: float) -> void:
 
 func animation_handling() -> void:
 	if !has_died:
+		if velocity.x > 0:
+			animated_sprite_2d.flip_h = false
+		elif velocity.x < 0: animated_sprite_2d.flip_h = true
 		if velocity != Vector2.ZERO:
 			animated_sprite_2d.play("running")
 		else: animated_sprite_2d.play("default")
