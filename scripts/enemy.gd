@@ -1,5 +1,6 @@
 extends CharacterBody2D
 
+signal died(power_cost: float)
 @export var enemy_data: EnemyData
 @onready var enemy_collision: CollisionShape2D = $CollisionShape2D
 @onready var animated_sprite_2d: AnimatedSprite2D = $AnimatedSprite2D
@@ -86,7 +87,7 @@ func die() -> void:
 	velocity = Vector2.ZERO
 	animated_sprite_2d.play("die")
 	print("enemy has died!")
-
+	died.emit(enemy_data.spawn_cost)
 
 func _on_despawn_after_time_timeout() -> void:
 	queue_free()

@@ -6,18 +6,25 @@ extends CharacterBody2D
 @onready var gun_pivot: Marker2D = $gun_pivot
 @export var gun_hold_distance: float
 @export var player_max_health: int = 100
-@onready var player_current_health: int
+@export var player_current_xp: float = 0
+
 @onready var player_collision: CollisionShape2D = $player_collision
 @onready var player_iframe_after_damaged: Timer = $player_iframe_after_damaged
 @onready var is_invicible: bool = false
 var player: Node2D = null
 var has_died: bool = false
 @onready var pause_game_after_player_dies: Timer = $pause_game_after_player_dies
+@onready var camera_2d: Camera2D = $Camera2D
+@export var camera_shake_amount: float = 5
+
+var player_current_health: int
+var player_current_speed: float
 
 
 func _ready() -> void:
 	
 	player_current_health = player_max_health
+	player_current_speed = moving_speed
 
 func _physics_process(delta: float) -> void:
 	if !has_died:
@@ -40,7 +47,7 @@ func animation_handling() -> void:
 
 func get_input() -> void:
 		var direction := Input.get_vector("left", "right", "up", "down")
-		velocity = direction * moving_speed
+		velocity = direction * player_current_speed
 	
 func gun_handling() -> void:
 	var mouse_direction := gun_pivot.global_position.direction_to(get_global_mouse_position())
@@ -50,8 +57,10 @@ func gun_handling() -> void:
 
 func take_damage(amount: int):
 	if is_invicible == false:
+		camera_2d.apply_shake(camera_shake_amount)
 		player_current_health -= amount
 		player_iframe_after_damaged.start()
+		animated_sprite_2d.set_deferred("modulate", "ffffff00")
 		is_invicible = true
 	elif is_invicible == true:
 		return

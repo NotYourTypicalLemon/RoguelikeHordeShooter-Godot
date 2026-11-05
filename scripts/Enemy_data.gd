@@ -11,3 +11,7 @@ class_name EnemyData
 @export var enemy_attack_interval: float = 1
 @export var xp_reward: float = 0.5
 @export var enemy_level: int = 1
+
+@export_group("Spawning Stats")
+@export var spawn_cost: float = 1.0
+@export var enemy_scene: PackedScene
