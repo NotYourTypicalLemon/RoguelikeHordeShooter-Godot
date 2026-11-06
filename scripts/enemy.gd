@@ -12,6 +12,7 @@ var has_died = false
 var player: Node2D = null
 var can_attack: bool = true
 var is_crit: bool = false
+const XP_COIN: PackedScene = preload("res://xp_coin.tscn")
 
 
 func _ready() -> void:
@@ -88,6 +89,9 @@ func die() -> void:
 	animated_sprite_2d.play("die")
 	print("enemy has died!")
 	died.emit(enemy_data.spawn_cost)
+	var new_xp_coin = XP_COIN.instantiate()
+	get_tree().current_scene.add_child(new_xp_coin)
+	new_xp_coin.global_position = global_position
 
 func _on_despawn_after_time_timeout() -> void:
 	queue_free()

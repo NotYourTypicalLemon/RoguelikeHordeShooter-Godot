@@ -138,15 +138,14 @@ radius = 9.0
 [sub_resource type="CircleShape2D" id="CircleShape2D_e2a7j"]
 radius = 25.019993
 
-[node name="thief" type="CharacterBody2D" unique_id=1150907368 groups=["enemy"]]
+[node name="enemy" type="CharacterBody2D" unique_id=1150907368 groups=["enemy"]]
 z_index = 1
 script = ExtResource("1_4gyqm")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=800963195]
 sprite_frames = SubResource("SpriteFrames_sn8xv")
-animation = &"idle"
+animation = &"die"
 autoplay = "idle"
-frame_progress = 0.6753333
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1616101832]
 z_index = -1

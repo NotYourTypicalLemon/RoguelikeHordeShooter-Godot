@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://c7x5kogq4j7ky"]
+
+[ext_resource type="PackedScene" uid="uid://bcdbqj0wtd5b" path="res://enemy.tscn" id="1_a0m14"]
+[ext_resource type="Script" uid="uid://bq0uv7twfdl6h" path="res://scripts/Enemy_data.gd" id="1_hi4h4"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_hi4h4"]
+
+[resource]
+script = ExtResource("1_hi4h4")
+attack_range = 20.0
+enemy_name = "Slime"
+speed = 25.0
+enemy_max_health = 20
+enemy_attack_interval = 1.2
+enemy_scene = ExtResource("1_a0m14")
+animated_sprite_frame = SubResource("SpriteFrames_hi4h4")
+metadata/_custom_type_script = "uid://bq0uv7twfdl6h"
