@@ -1,9 +1,8 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://rtyj8678sliu"]
 
+[ext_resource type="SpriteFrames" uid="uid://hllk0vdfpg2f" path="res://resources/Enemies/Thief_animation.tres" id="1_6dpuh"]
 [ext_resource type="PackedScene" uid="uid://bcdbqj0wtd5b" path="res://enemy.tscn" id="1_tml1j"]
 [ext_resource type="Script" uid="uid://bq0uv7twfdl6h" path="res://scripts/Enemy_data.gd" id="2_6dpuh"]
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_4gyqm"]
 
 [resource]
 script = ExtResource("2_6dpuh")
@@ -11,5 +10,5 @@ enemy_max_health = 100
 attack_dmg = 10
 spawn_cost = 3.0
 enemy_scene = ExtResource("1_tml1j")
-animated_sprite_frame = SubResource("SpriteFrames_4gyqm")
+animated_sprite_frame = ExtResource("1_6dpuh")
 metadata/_custom_type_script = "uid://bq0uv7twfdl6h"

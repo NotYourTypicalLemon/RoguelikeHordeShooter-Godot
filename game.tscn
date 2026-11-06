@@ -4,10 +4,11 @@
 [ext_resource type="PackedScene" uid="uid://bqu7rcqy5trtq" path="res://gun.tscn" id="2_e2o6t"]
 [ext_resource type="Script" uid="uid://dfd3563xsb5h0" path="res://scripts/camera_2d.gd" id="2_eow3j"]
 [ext_resource type="Resource" uid="uid://de0ggmr2tcuvv" path="res://resources/Weapons/Pistol.tres" id="3_fc0e3"]
+[ext_resource type="Resource" uid="uid://rtyj8678sliu" path="res://resources/Enemies/Thief.tres" id="5_7jktm"]
 [ext_resource type="Texture2D" uid="uid://2ugdokdowj1b" path="res://assets/fantasy_ [version 2.0]/forest_/forest_.png" id="6_ryrav"]
 [ext_resource type="PackedScene" uid="uid://cpycn5on48coh" path="res://spawn_manager.tscn" id="8_vef74"]
 [ext_resource type="Script" uid="uid://bq0uv7twfdl6h" path="res://scripts/Enemy_data.gd" id="9_hve3p"]
-[ext_resource type="Resource" uid="uid://c7x5kogq4j7ky" path="res://resources/Enemies/Slime.tres" id="9_vef74"]
+[ext_resource type="Resource" uid="uid://c7x5kogq4j7ky" path="res://resources/Enemies/Boar.tres" id="9_vef74"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_eow3j"]
 texture = ExtResource("6_ryrav")
@@ -149,7 +150,8 @@ sources/0 = SubResource("TileSetAtlasSource_eow3j")
 
 [node name="player" parent="." unique_id=750423580 instance=ExtResource("1_80nbo")]
 gun_hold_distance = 10.0
-acceleration_speed = 1200.0
+acceleration_speed = 800.0
+iframe_duration = 1.5
 camera_shake_amount = 2.0
 
 [node name="Camera2D" type="Camera2D" parent="player" unique_id=1320965223]
@@ -173,7 +175,7 @@ tile_map_data = PackedByteArray("AAD8//z/AAALAAEAAAD8//3/AAAKAAEAAAD8//7/AAACAAY
 tile_set = SubResource("TileSet_sn8xv")
 
 [node name="Spawn_manager" parent="." unique_id=1333634979 instance=ExtResource("8_vef74")]
-enemy_pool = Array[ExtResource("9_hve3p")]([ExtResource("9_vef74")])
+enemy_pool = Array[ExtResource("9_hve3p")]([ExtResource("5_7jktm"), ExtResource("9_vef74")])
 
 [node name="Spawn_point" type="Node2D" parent="Spawn_manager" unique_id=1936792498]
 

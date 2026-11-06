@@ -4,10 +4,24 @@ extends CharacterBody2D
 @onready var animated_sprite_2d: AnimatedSprite2D = $AnimatedSprite2D
 @onready var gun: Sprite2D = $gun
 @onready var gun_pivot: Marker2D = $gun_pivot
+
+
+@export_group("Player's Stats")
 @export var gun_hold_distance: float
 @export var player_max_health: int = 100
 @export var player_current_xp: float = 0
 @export var acceleration_speed: float = 200
+@export var iframe_duration: float = 1
+@export var camera_shake_amount: float = 5
+
+@export_group("Player's XP")
+@export var base_xp_cap: float = 100
+@export var xp_growth_multiplier: float = 1.25
+var current_xp_cap: float
+var player_current_level: int = 1
+var current_xp: float = 0
+var xp_to_next_level
+
 
 @onready var player_collision: CollisionShape2D = $player_collision
 @onready var player_iframe_after_damaged: Timer = $player_iframe_after_damaged
@@ -16,18 +30,21 @@ var player: Node2D = null
 var has_died: bool = false
 @onready var pause_game_after_player_dies: Timer = $pause_game_after_player_dies
 @onready var camera_2d: Camera2D = $Camera2D
-@export var camera_shake_amount: float = 5
+
 
 var player_current_health: int
 var player_current_speed: float
 
 
 func _ready() -> void:
-	
+	current_xp_cap = base_xp_cap
+	xp_to_next_level = current_xp_cap
+	player_iframe_after_damaged.wait_time = iframe_duration
 	player_current_health = player_max_health
 	player_current_speed = moving_speed
 
 func _physics_process(delta: float) -> void:
+
 	if !has_died:
 		gun_handling()
 		get_input(delta)
@@ -61,10 +78,12 @@ func gun_handling() -> void:
 
 func take_damage(amount: int):
 	if is_invicible == false:
+		player_collision.set_deferred("disabled", true)
 		camera_2d.apply_shake(camera_shake_amount)
 		player_current_health -= amount
 		player_iframe_after_damaged.start()
 		is_invicible = true
+		animated_sprite_2d.set_deferred("modulate", "ffffff97")
 	elif is_invicible == true:
 		return
 	if (player_current_health <= 0):
@@ -78,8 +97,31 @@ func die() -> void:
 
 
 func _on_player_iframe_after_damaged_timeout() -> void:
+	player_collision.set_deferred("disabled", false)
 	is_invicible = false
+	animated_sprite_2d.set_deferred("modulate", "ffffff")
 
 
 func _on_pause_game_after_player_dies_timeout() -> void:
 	get_tree().paused = true
+	
+	
+func gain_xp(xp_amount: float) -> void:
+	print("Player gain: ", xp_amount, "xp! Player now have: ",current_xp, " total xp. Next level require: ", current_xp_cap)
+	current_xp += xp_amount
+	check_level_up()
+
+func check_level_up() -> void:
+	while current_xp >= xp_to_next_level:
+		current_xp -= xp_to_next_level
+		player_current_level += 1
+		xp_to_next_level = ceil(xp_to_next_level * xp_growth_multiplier)
+	level_up()
+	
+func level_up() -> void:
+	("======================")
+	print("LEVEL UP!")
+	print("Current Level: ", player_current_level)
+	print("XP remaining: ", current_xp)
+	print("XP required: ", xp_to_next_level)
+	print("======================")

@@ -208,6 +208,9 @@ z_index = 1
 sprite_frames = SubResource("SpriteFrames_62wh0")
 autoplay = "default"
 
+[node name="point_01" type="Marker2D" parent="AnimatedSprite2D" unique_id=1795707446]
+position = Vector2(-496, -152)
+
 [node name="player_collision" type="CollisionShape2D" parent="." unique_id=1605761423]
 position = Vector2(0.5, 4)
 shape = SubResource("CapsuleShape2D_ryrav")
