@@ -52,6 +52,11 @@ region = Rect2(84, 56, 28, 28)
 
 [resource]
 animations = [{
+"frames": [],
+"loop": 1,
+"name": &"attack",
+"speed": 5.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_wn8qf")

@@ -1,0 +1,135 @@
+extends CharacterBody2D
+
+@onready var animated_sprite_2d: AnimatedSprite2D = $AnimatedSprite2D
+
+@export var enemy_data: EnemyData
+
+enum EnemyState { IDLE, CHASE, ATTACK }
+
+var current_enemy_state: EnemyState = EnemyState.IDLE
+var player: Node2D = null
+var enemy_current_health: float
+var has_died: bool = false
+var current_hit_frame: int
+
+var is_attacking: bool = false
+@onready var despawn_after_time: Timer = $despawn_after_time
+@onready var attack_interval: Timer = $attack_interval
+
+func _ready() -> void:
+	attack_interval.wait_time = enemy_data.enemy_attack_interval
+	current_hit_frame = enemy_data.hit_frame
+	enemy_current_health = enemy_data.enemy_max_health
+	player = get_tree().get_first_node_in_group("Player")
+
+func _physics_process(delta: float) -> void:
+	if is_instance_valid(player):
+		animated_sprite_2d.flip_h = player.global_position.x < global_position.x
+	if has_died:
+		return
+
+	match current_enemy_state:
+		EnemyState.IDLE:
+			enemy_idle()
+			print("Enemy is idling")
+		EnemyState.CHASE:
+			enemy_chase()
+			print("Enemy is chasing")
+		EnemyState.ATTACK:
+			enemy_attack()
+			print("Enemy is attacking")
+
+	move_and_slide()
+
+func enemy_idle() -> void:
+	
+	animated_sprite_2d.play("idle")
+	if is_instance_valid(player) and not player.has_died:
+		current_enemy_state = EnemyState.CHASE
+
+func enemy_chase() -> void:
+	if not is_instance_valid(player) or player.has_died:
+		current_enemy_state = EnemyState.IDLE
+		attack_interval.stop()
+		return
+
+	var distance = global_position.distance_to(player.global_position)
+	if distance > enemy_data.attack_range:
+		var direction = global_position.direction_to(player.global_position)
+		velocity = direction * enemy_data.speed
+		attack_interval.stop()
+		animated_sprite_2d.play("running")  # use your chase/walk animation name
+	else:
+		current_enemy_state = EnemyState.ATTACK
+
+func enemy_attack() -> void:
+	velocity = Vector2.ZERO
+
+	# Let the current attack animation finish before doing anything else
+	if is_attacking:
+		return
+
+	if not is_instance_valid(player) or player.has_died:
+		current_enemy_state = EnemyState.IDLE
+		return
+
+	# Only checked between attacks, so the swing is never cut off
+	if global_position.distance_to(player.global_position) > enemy_data.attack_range:
+		current_enemy_state = EnemyState.CHASE
+		return
+
+	is_attacking = true
+	animated_sprite_2d.play("attack")
+
+
+
+func take_damage(amount: int) -> void:
+	if has_died:
+		return
+
+	enemy_current_health -= amount
+	if enemy_current_health <= 0:
+		die()
+
+func die() -> void:
+	has_died = true
+	velocity = Vector2.ZERO
+	animated_sprite_2d.play("die")
+	despawn_after_time.start()
+
+
+
+
+
+
+func _on_despawn_after_time_timeout() -> void:
+	queue_free()
+
+
+func _on_animated_sprite_2d_frame_changed() -> void:
+	if has_died or not is_attacking:
+		return
+	if animated_sprite_2d.animation != "attack" or animated_sprite_2d.frame != current_hit_frame:
+		return
+	if not is_instance_valid(player) or player.has_died:
+		return
+
+	var dist_now := global_position.distance_to(player.global_position)
+	if dist_now <= enemy_data.attack_range:
+		player.take_damage(enemy_data.attack_dmg)
+
+
+
+
+
+func _on_animated_sprite_2d_animation_finished() -> void:
+	if animated_sprite_2d.animation != "attack":
+		return
+
+	is_attacking = false
+
+	if not is_instance_valid(player) or player.has_died:
+		current_enemy_state = EnemyState.IDLE
+	elif global_position.distance_to(player.global_position) > enemy_data.attack_range:
+		current_enemy_state = EnemyState.CHASE
+	# else: stay in ATTACK, and enemy_attack() starts the next swing
