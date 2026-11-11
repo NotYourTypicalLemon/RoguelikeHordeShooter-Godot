@@ -9,9 +9,11 @@ extends Node2D
 #@export var max_alive_power: float = 8
 @export var spawn_interval: float = 1
 @export var spawn_distance: float = 450
+@export var exponential_value: float = 1.3
 
 @onready var spawn_timer: Timer = $Spawn_timer
 @onready var intermission_timer: Timer = $Intermission_Timer
+@export var time_between_wave: float
 
 @onready var spawn_point: = $Spawn_point.get_children()
 
@@ -26,6 +28,7 @@ var wave_finished: bool = false
 
 
 func _ready() -> void:
+	intermission_timer.wait_time = time_between_wave
 	player = get_tree().get_first_node_in_group("Player")
 	spawn_timer.wait_time = spawn_interval
 	
@@ -42,7 +45,8 @@ func get_random_spawn_pos() -> Vector2:
 func start_next_wave() -> void:
 	wave_number += 1
 	
-	remaining_budget = base_wave_budget + (wave_number - 1) * budget_per_wave
+	remaining_budget = base_wave_budget * pow(wave_number, exponential_value)
+	remaining_budget = roundf(remaining_budget)
 	alive_power = 0
 	wave_finished = false
 	

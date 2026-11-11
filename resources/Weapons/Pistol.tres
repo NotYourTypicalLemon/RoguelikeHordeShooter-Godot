@@ -4,5 +4,10 @@
 
 [resource]
 script = ExtResource("1_vxorv")
-bullet_speed = 400.0
+damage = 0
+max_bullet = 1000
+fire_interval = 0.01
+bullet_spread = 0.0
+pierecing_count = 3
+bullet_speed = 700.0
 metadata/_custom_type_script = "uid://bp0dqj66ncn1n"

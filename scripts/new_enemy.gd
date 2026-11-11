@@ -11,10 +11,15 @@ var player: Node2D = null
 var enemy_current_health: float
 var has_died: bool = false
 var current_hit_frame: int
+@onready var collision_shape_2d: CollisionShape2D = $CollisionShape2D
+const XP_COIN = preload("res://xp_coin.tscn")
+
 
 var is_attacking: bool = false
 @onready var despawn_after_time: Timer = $despawn_after_time
 @onready var attack_interval: Timer = $attack_interval
+
+signal died(power_cost: float)
 
 func _ready() -> void:
 	attack_interval.wait_time = enemy_data.enemy_attack_interval
@@ -23,7 +28,7 @@ func _ready() -> void:
 	player = get_tree().get_first_node_in_group("Player")
 
 func _physics_process(delta: float) -> void:
-	if is_instance_valid(player):
+	if is_instance_valid(player) and !has_died:
 		animated_sprite_2d.flip_h = player.global_position.x < global_position.x
 	if has_died:
 		return
@@ -31,18 +36,16 @@ func _physics_process(delta: float) -> void:
 	match current_enemy_state:
 		EnemyState.IDLE:
 			enemy_idle()
-			print("Enemy is idling")
 		EnemyState.CHASE:
 			enemy_chase()
-			print("Enemy is chasing")
 		EnemyState.ATTACK:
 			enemy_attack()
-			print("Enemy is attacking")
+
 
 	move_and_slide()
 
 func enemy_idle() -> void:
-	
+	velocity = Vector2.ZERO
 	animated_sprite_2d.play("idle")
 	if is_instance_valid(player) and not player.has_died:
 		current_enemy_state = EnemyState.CHASE
@@ -86,21 +89,26 @@ func enemy_attack() -> void:
 func take_damage(amount: int) -> void:
 	if has_died:
 		return
-
+	hit_flash()
 	enemy_current_health -= amount
 	if enemy_current_health <= 0:
 		die()
 
 func die() -> void:
+	collision_shape_2d.set_deferred("disabled", true)
 	has_died = true
+	is_attacking = false
 	velocity = Vector2.ZERO
 	animated_sprite_2d.play("die")
 	despawn_after_time.start()
+	died.emit(enemy_data.spawn_cost)
+	spawn_xp_coin()
 
 
-
-
-
+func spawn_xp_coin() -> void:
+	var coin = XP_COIN.instantiate()
+	coin.global_position = global_position
+	get_tree().current_scene.call_deferred("add_child", coin)
 
 func _on_despawn_after_time_timeout() -> void:
 	queue_free()
@@ -133,3 +141,17 @@ func _on_animated_sprite_2d_animation_finished() -> void:
 	elif global_position.distance_to(player.global_position) > enemy_data.attack_range:
 		current_enemy_state = EnemyState.CHASE
 	# else: stay in ATTACK, and enemy_attack() starts the next swing
+	
+var flash_tween: Tween
+
+func hit_flash() -> void:
+	var mat := animated_sprite_2d.material as ShaderMaterial
+	if mat == null:
+		return
+
+	if flash_tween and flash_tween.is_valid():
+		flash_tween.kill()  # restart cleanly if hit again mid-flash
+
+	mat.set_shader_parameter("flash_amount", 1)
+	flash_tween = create_tween()
+	flash_tween.tween_property(mat, "shader_parameter/flash_amount", 0.0, 0.15)

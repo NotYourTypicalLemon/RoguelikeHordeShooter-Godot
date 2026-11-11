@@ -52,6 +52,7 @@ func _physics_process(delta: float) -> void:
 	else: return
 	animation_handling()
 	
+	
 
 func animation_handling() -> void:
 	if !has_died:

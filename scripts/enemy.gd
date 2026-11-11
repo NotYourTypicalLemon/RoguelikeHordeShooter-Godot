@@ -13,6 +13,8 @@ var player: Node2D = null
 var can_attack: bool = true
 var is_crit: bool = false
 const XP_COIN: PackedScene = preload("res://xp_coin.tscn")
+@export var knock_back_force: float = 30
+@onready var enemy: CharacterBody2D = $"."
 
 @export_group("Seperation")
 @export var seperation_radius: float = 40
@@ -81,13 +83,12 @@ func _on_attack_interval_timeout() -> void:
 func _on_attack_range_body_exited(body: Node2D) -> void:
 	if body == player:
 		attack_interval.stop()
+		
 
 func take_damage(amount: int) -> void:
 	if has_died:
 		return
-
 	enemy_current_health -= amount
-
 	if enemy_current_health <= 0:
 		die()
 		return

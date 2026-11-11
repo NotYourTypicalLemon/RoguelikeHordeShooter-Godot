@@ -23,7 +23,7 @@ var current_multishot_chance: float
 var current_multishot_multiplier: int
 var current_max_bullet: int
 var current_bullet_spread: float
-
+var current_max_piercing_count: int = 1   # how many enemies it can hit
 ####################################################################
 
 func _ready() -> void:
@@ -36,6 +36,7 @@ func _ready() -> void:
 	current_multishot_chance = weapon_data.multishot_chance
 	current_multishot_multiplier = weapon_data.multishot_multiplier
 	current_bullet_spread = weapon_data.bullet_spread
+	current_max_piercing_count = weapon_data.pierecing_count
 
 	reload_time.wait_time = weapon_data.reload_duration
 	time_between_shot.wait_time = current_fire_interval
@@ -83,6 +84,7 @@ func shoot() -> void:
 	
 func bullet_handling() -> void:
 	var new_bullet = bullet_scene.instantiate()
+	new_bullet.max_piercing_count = current_max_piercing_count
 	var final_damage = current_damage
 	if randf_range(0.0, 100.0) <= current_crit_chance:
 		final_damage = roundi(current_damage * current_crit_multiplier)
