@@ -72,7 +72,7 @@ func _on_spawn_timer_timeout() -> void:
 		if data == null:
 			continue
 		
-		if data.enemy_scene == null or data.spawn_cost <= 0:
+		if data.enemy_scene == null or data.spawn_cost <= 0 or data.spawn_weight <= 0:
 			continue
 		#and alive_power + data.spawn_cost <= max_alive_power
 		if data.spawn_cost <= remaining_budget :
@@ -88,7 +88,8 @@ func _on_spawn_timer_timeout() -> void:
 		return  # còn enemy sống: chờ chúng chết rồi thử lại
 	
 	# 4. Spawn
-	spawn_enemy(available_enemy.pick_random())
+	var chosen := pick_weighted(available_enemy)
+	if chosen: spawn_enemy(chosen)
 
 
 func spawn_enemy(data: EnemyData) -> void:
@@ -139,3 +140,20 @@ func _on_enemy_died(power_cost: float) -> void:
 
 func _on_intermission_timer_timeout() -> void:
 	start_next_wave()
+
+
+func pick_weighted(list: Array[EnemyData]) -> EnemyData:
+	var total := 0.0
+	for data in list:
+		total += data.spawn_weight
+
+	if total <= 0.0:
+		return null
+
+	var roll := randf() * total
+	for data in list:
+		roll -= data.spawn_weight
+		if roll <= 0.0:
+			return data
+
+	return list.back()  # safety net for float rounding

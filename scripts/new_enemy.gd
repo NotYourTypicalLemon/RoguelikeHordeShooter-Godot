@@ -13,7 +13,20 @@ var has_died: bool = false
 var current_hit_frame: int
 @onready var collision_shape_2d: CollisionShape2D = $CollisionShape2D
 const XP_COIN = preload("res://xp_coin.tscn")
+var flash_tween: Tween
 
+
+@onready var seperation_area: Area2D = $seperation_area
+@export var separation_radius: float = 24.0
+@export var separation_strength: float = 1.5
+var lateral_bias: float
+
+#@export_group("Knockback")
+#@export var knock_back_force: float = 250.0     # starting push speed (px/s)
+#@export var knockback_decay: float = 1000.0     # how fast the push fades (px/s²)
+#@export var knockback_stun_speed: float = 30.0  # chasing is paused while the push is above this
+
+var knockback_velocity: Vector2 = Vector2.ZERO
 
 var is_attacking: bool = false
 @onready var despawn_after_time: Timer = $despawn_after_time
@@ -22,6 +35,8 @@ var is_attacking: bool = false
 signal died(power_cost: float)
 
 func _ready() -> void:
+	lateral_bias = randf_range(-0.4, 0.4)
+	animated_sprite_2d.sprite_frames = enemy_data.animated_sprite_frame
 	attack_interval.wait_time = enemy_data.enemy_attack_interval
 	current_hit_frame = enemy_data.hit_frame
 	enemy_current_health = enemy_data.enemy_max_health
@@ -40,8 +55,7 @@ func _physics_process(delta: float) -> void:
 			enemy_chase()
 		EnemyState.ATTACK:
 			enemy_attack()
-
-
+			
 	move_and_slide()
 
 func enemy_idle() -> void:
@@ -58,10 +72,12 @@ func enemy_chase() -> void:
 
 	var distance = global_position.distance_to(player.global_position)
 	if distance > enemy_data.attack_range:
-		var direction = global_position.direction_to(player.global_position)
+		var to_player := global_position.direction_to(player.global_position)
+		to_player += to_player.orthogonal() * lateral_bias
+		var direction := (to_player + get_separation() * separation_strength).normalized()
 		velocity = direction * enemy_data.speed
 		attack_interval.stop()
-		animated_sprite_2d.play("running")  # use your chase/walk animation name
+		animated_sprite_2d.play("running")
 	else:
 		current_enemy_state = EnemyState.ATTACK
 
@@ -142,7 +158,7 @@ func _on_animated_sprite_2d_animation_finished() -> void:
 		current_enemy_state = EnemyState.CHASE
 	# else: stay in ATTACK, and enemy_attack() starts the next swing
 	
-var flash_tween: Tween
+
 
 func hit_flash() -> void:
 	var mat := animated_sprite_2d.material as ShaderMaterial
@@ -155,3 +171,14 @@ func hit_flash() -> void:
 	mat.set_shader_parameter("flash_amount", 1)
 	flash_tween = create_tween()
 	flash_tween.tween_property(mat, "shader_parameter/flash_amount", 0.0, 0.15)
+
+func get_separation() -> Vector2:
+	var push := Vector2.ZERO
+	for other in seperation_area.get_overlapping_bodies():
+		if other == self or other.get("has_died"):
+			continue
+		var offset: Vector2 = global_position - other.global_position
+		var dist := maxf(offset.length(), 0.01)
+		# closer neighbours push harder
+		push += (offset / dist) * (1.0 - clampf(dist / separation_radius, 0.0, 1.0))
+	return push

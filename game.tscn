@@ -5,9 +5,10 @@
 [ext_resource type="Script" uid="uid://dfd3563xsb5h0" path="res://scripts/camera_2d.gd" id="2_eow3j"]
 [ext_resource type="Resource" uid="uid://de0ggmr2tcuvv" path="res://resources/Weapons/Pistol.tres" id="3_fc0e3"]
 [ext_resource type="Texture2D" uid="uid://2ugdokdowj1b" path="res://assets/fantasy_ [version 2.0]/forest_/forest_.png" id="6_ryrav"]
-[ext_resource type="PackedScene" uid="uid://bcdbqj0wtd5b" path="res://enemy.tscn" id="7_j5wjh"]
+[ext_resource type="Script" uid="uid://bq0uv7twfdl6h" path="res://scripts/Enemy_data.gd" id="7_vef74"]
 [ext_resource type="Resource" uid="uid://dt0rionbt2e4e" path="res://resources/Enemies/orc.tres" id="8_hve3p"]
 [ext_resource type="PackedScene" uid="uid://cpycn5on48coh" path="res://spawn_manager.tscn" id="8_vef74"]
+[ext_resource type="Resource" uid="uid://boqvqhr0xpmto" path="res://resources/Enemies/soldier.tres" id="9_hve3p"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_eow3j"]
 texture = ExtResource("6_ryrav")
@@ -201,6 +202,7 @@ tile_map_data = PackedByteArray("AADm//L/AAAKAAEAAADm//P/AAAKAAEAAADm//T/AAALAAE
 tile_set = SubResource("TileSet_sn8xv")
 
 [node name="Spawn_manager" parent="." unique_id=1333634979 instance=ExtResource("8_vef74")]
+enemy_pool = Array[ExtResource("7_vef74")]([ExtResource("9_hve3p"), ExtResource("8_hve3p")])
 
 [node name="Spawn_point" type="Node2D" parent="Spawn_manager" unique_id=1936792498]
 
@@ -221,19 +223,3 @@ position = Vector2(499, -30)
 
 [node name="point_06" type="Marker2D" parent="Spawn_manager/Spawn_point" unique_id=1514994323]
 position = Vector2(-631, -14)
-
-[node name="enemy" parent="." unique_id=1150907368 instance=ExtResource("7_j5wjh")]
-position = Vector2(103, -2)
-enemy_data = ExtResource("8_hve3p")
-
-[node name="enemy2" parent="." unique_id=1189940993 instance=ExtResource("7_j5wjh")]
-position = Vector2(217, -2)
-enemy_data = ExtResource("8_hve3p")
-
-[node name="enemy3" parent="." unique_id=1786693704 instance=ExtResource("7_j5wjh")]
-position = Vector2(160, -1)
-enemy_data = ExtResource("8_hve3p")
-
-[node name="enemy4" parent="." unique_id=697043359 instance=ExtResource("7_j5wjh")]
-position = Vector2(268, -4)
-enemy_data = ExtResource("8_hve3p")

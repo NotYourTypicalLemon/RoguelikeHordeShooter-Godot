@@ -7,6 +7,7 @@ extends Sprite2D
 @onready var reload_time: Timer = $reload_time
 @onready var time_between_shot: Timer = $time_between_shot
 @onready var current_bullet: int
+@onready var camera_2d: Camera2D = $"../Camera2D"
 
 const bullet_scene = preload("res://bullet.tscn")
 var can_shoot: bool = true
@@ -24,6 +25,8 @@ var current_multishot_multiplier: int
 var current_max_bullet: int
 var current_bullet_spread: float
 var current_max_piercing_count: int = 1   # how many enemies it can hit
+
+
 ####################################################################
 
 func _ready() -> void:
@@ -41,10 +44,9 @@ func _ready() -> void:
 	reload_time.wait_time = weapon_data.reload_duration
 	time_between_shot.wait_time = current_fire_interval
 	current_bullet = weapon_data.max_bullet
-
+	
 func _process(delta: float) -> void:
 	shoot()
-
 
 func _on_reload_time_timeout() -> void:
 	match weapon_data.reload_type:
@@ -63,14 +65,13 @@ func _on_reload_time_timeout() -> void:
 				can_shoot = true
 				reload_time.stop()
 			else: reload_time.start()
-	
-
 
 func _on_time_between_shot_timeout() -> void:
 	can_shoot = true
-	
+
 func shoot() -> void:
 	if Input.is_action_pressed("shoot") and can_shoot and current_bullet > 0 and !is_reloading:
+		camera_2d.apply_shake(weapon_data.screen_shake_amount)
 		var x: int = 1
 		if randf_range(0.0, 100.0) <= current_multishot_chance:
 			x *= current_multishot_multiplier
@@ -81,7 +82,7 @@ func shoot() -> void:
 		time_between_shot.start()
 	if (current_bullet == 0 or Input.is_action_just_pressed("reload")) and !is_reloading and current_bullet < current_max_bullet:
 			reloading_handling()
-	
+
 func bullet_handling() -> void:
 	var new_bullet = bullet_scene.instantiate()
 	new_bullet.max_piercing_count = current_max_piercing_count
@@ -94,10 +95,7 @@ func bullet_handling() -> void:
 	get_tree().current_scene.add_child(new_bullet)
 	new_bullet.global_position = gun_point_pos.global_position
 	new_bullet.global_rotation = gun_point_pos.global_rotation + random_spread
-	
-	
 
-	
 func reloading_handling() -> void: 
 	time_between_shot.stop()
 	can_shoot = false

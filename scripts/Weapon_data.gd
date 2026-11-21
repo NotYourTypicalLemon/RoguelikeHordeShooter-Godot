@@ -16,6 +16,7 @@ class_name WeaponData
 @export var multishot_chance: float = 0
 @export var bullet_spread: float = 5
 @export var pierecing_count: int = 8
+@export var screen_shake_amount: float = 0.4
 enum ReloadType { MAGAZINE, PER_BULLET }
 @export var reload_type: ReloadType = ReloadType.MAGAZINE
 

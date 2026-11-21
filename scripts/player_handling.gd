@@ -30,6 +30,7 @@ var player: Node2D = null
 var has_died: bool = false
 @onready var pause_game_after_player_dies: Timer = $pause_game_after_player_dies
 @onready var camera_2d: Camera2D = $Camera2D
+@onready var effect_animation: AnimatedSprite2D = $effect_animation
 
 
 var player_current_health: int
@@ -120,6 +121,7 @@ func check_level_up() -> void:
 	level_up()
 	
 func level_up() -> void:
+	effect_animation.play("level_up")
 	("======================")
 	print("LEVEL UP!")
 	print("Current Level: ", player_current_level)

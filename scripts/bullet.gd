@@ -6,6 +6,7 @@ extends Area2D
 var has_pierced: int = 0
 var max_piercing_count: int
 
+
 @onready var bullet_life_time: Timer = $bullet_life_time
 
 func _ready() -> void:
