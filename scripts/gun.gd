@@ -1,3 +1,4 @@
+class_name Gun
 extends Sprite2D
 
 ####################################################################
@@ -10,6 +11,8 @@ extends Sprite2D
 @onready var camera_2d: Camera2D = $"../Camera2D"
 
 const bullet_scene = preload("res://bullet.tscn")
+const MIN_FIRE_INTERVAL: float = 0.05   # floor so fire rate upgrades can never reach 0
+const MAX_CRIT_TIER: int = 3            # yellow, orange, red. Crit chance above 300% adds nothing
 var can_shoot: bool = true
 #var is_reloading: bool = false
 var is_crit: bool = false
@@ -79,10 +82,11 @@ func shoot() -> void:
 	#if Input.is_action_pressed("shoot") and can_shoot and current_bullet > 0 and !is_reloading:
 	if Input.is_action_pressed("shoot") and can_shoot:
 		camera_2d.apply_shake(weapon_data.screen_shake_amount)
-		var x: int = 1
-		if randf_range(0.0, 100.0) <= current_multishot_chance:
-			x *= current_multishot_multiplier
-		for n in x:
+		# Multishot tiers: every full 100% = one guaranteed "proc", the leftover % is a chance for one more.
+		# Each proc adds (multiplier - 1) extra bullets, so tier 1 behaves exactly like before.
+		var shot_tier := roll_tier(current_multishot_chance)
+		var shot_count := 1 + shot_tier * (maxi(1, current_multishot_multiplier) - 1)
+		for n in shot_count:
 			bullet_handling()
 		can_shoot = false
 		#ammo_update.emit(current_bullet)
@@ -91,15 +95,36 @@ func shoot() -> void:
 	#if (current_bullet == 0 or Input.is_action_just_pressed("reload")) and !is_reloading and current_bullet < current_max_bullet:
 			#reloading_handling()
 
+# Warframe-style tier roll. Whole hundreds are guaranteed, the remainder is the chance of one more:
+#    85%  -> 85% chance of tier 1, otherwise tier 0
+#   100%  -> always tier 1
+#   185%  -> tier 1 guaranteed + 85% chance of tier 2
+#   300%  -> always tier 3
+# max_tier caps the result (crit passes 3, multishot passes nothing so it stays uncapped)
+static func roll_tier(chance_percent: float, max_tier: int = -1) -> int:
+	var tier := int(chance_percent / 100.0)
+	var leftover := fmod(chance_percent, 100.0)
+	if randf_range(0.0, 100.0) < leftover:
+		tier += 1
+	tier = maxi(tier, 0)
+	if max_tier >= 0:
+		tier = mini(tier, max_tier)
+	return tier
+
+
 func bullet_handling() -> void:
 	var new_bullet = bullet_scene.instantiate()
 	new_bullet.max_piercing_count = current_max_piercing_count
 	var final_damage = current_damage
-	if randf_range(0.0, 100.0) <= current_crit_chance:
-		final_damage = roundi(current_damage * current_crit_multiplier)
+	# Crit tiers: tier 0 = no crit, tier N deals damage * (1 + N * (crit_multiplier - 1))
+	# e.g. 2.0x crit multiplier: tier 1 = 2x, tier 2 = 3x, tier 3 = 4x
+	var crit_tier := roll_tier(current_crit_chance, MAX_CRIT_TIER)
+	if crit_tier > 0:
+		final_damage = roundi(current_damage * (1.0 + crit_tier * (current_crit_multiplier - 1.0)))
 	var random_spread = deg_to_rad(randf_range(-current_bullet_spread, current_bullet_spread))
 	new_bullet.damage = final_damage
-	new_bullet.speed = weapon_data.bullet_speed
+	new_bullet.crit_tier = crit_tier
+	new_bullet.speed = current_bullet_speed
 	get_tree().current_scene.add_child(new_bullet)
 	new_bullet.global_position = gun_point_pos.global_position
 	new_bullet.global_rotation = gun_point_pos.global_rotation + random_spread
@@ -110,3 +135,29 @@ func bullet_handling() -> void:
 	#is_reloading = true
 	#print("reloading")
 	#reload_time.start()
+
+
+# Called by upgrade_screen.gd when the player picks a card.
+# We only ever touch the current_* values - never weapon_data, which is a shared
+# Resource and would permanently change the .tres for every weapon/run using it.
+func apply_upgrade(upgrade: UpgradeData) -> void:
+	match upgrade.stat:
+		UpgradeData.Stat.DAMAGE:
+			current_damage = maxi(1, roundi(upgrade.apply_to(current_damage)))
+		UpgradeData.Stat.FIRE_RATE:
+			current_fire_rate = maxf(MIN_FIRE_INTERVAL, upgrade.apply_to(current_fire_rate))
+			time_between_shot.wait_time = current_fire_rate   # timer only reads this on its next start()
+		UpgradeData.Stat.CRIT_CHANCE:
+			current_crit_chance = clampf(upgrade.apply_to(current_crit_chance), 0.0, MAX_CRIT_TIER * 100.0)   # 300% = guaranteed max tier
+		UpgradeData.Stat.CRIT_MULTIPLIER:
+			current_crit_multiplier = upgrade.apply_to(current_crit_multiplier)
+		UpgradeData.Stat.MULTISHOT_CHANCE:
+			current_multishot_chance = maxf(0.0, upgrade.apply_to(current_multishot_chance))   # no upper cap: >100% raises the tier
+		UpgradeData.Stat.MULTISHOT_COUNT:
+			current_multishot_multiplier = maxi(1, roundi(upgrade.apply_to(current_multishot_multiplier)))
+		UpgradeData.Stat.BULLET_SPEED:
+			current_bullet_speed = upgrade.apply_to(current_bullet_speed)
+		UpgradeData.Stat.SPREAD:
+			current_bullet_spread = maxf(0.0, upgrade.apply_to(current_bullet_spread))
+		UpgradeData.Stat.PIERCING:
+			current_max_piercing_count = maxi(0, roundi(upgrade.apply_to(current_max_piercing_count)))

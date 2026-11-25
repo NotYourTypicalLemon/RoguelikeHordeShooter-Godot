@@ -2,7 +2,7 @@ extends CharacterBody2D
 
 @export var moving_speed: float = 130
 @onready var animated_sprite_2d: AnimatedSprite2D = $AnimatedSprite2D
-@onready var gun: Sprite2D = $gun
+@onready var gun = $gun
 @onready var gun_pivot: Marker2D = $gun_pivot
 
 
@@ -13,6 +13,7 @@ extends CharacterBody2D
 @export var acceleration_speed: float = 200
 @export var iframe_duration: float = 1
 @export var camera_shake_amount: float = 5
+@export var damage_number_offset: Vector2 = Vector2(0, -24)   # where the red number appears above the player
 
 @export_group("Player's XP")
 @export var base_xp_cap: float = 100
@@ -36,6 +37,7 @@ var has_died: bool = false
 var player_current_health: int
 var player_current_speed: float
 signal update_health(player_current_health, player_max_health)
+signal leveled_up(levels_gained: int)
 
 var current_weapon_slot = 1
 
@@ -96,6 +98,7 @@ func take_damage(amount: int):
 		player_collision.set_deferred("disabled", true)
 		camera_2d.apply_shake(camera_shake_amount)
 		player_current_health -= amount
+		DamageNumber.spawn(get_tree().current_scene, global_position + damage_number_offset, amount, 0, DamageNumber.PLAYER_HIT_COLOR)
 		player_iframe_after_damaged.start()
 		is_invicible = true
 		animated_sprite_2d.set_deferred("modulate", "ffffff97")
@@ -128,15 +131,20 @@ func gain_xp(xp_amount: float) -> void:
 	check_level_up()
 
 func check_level_up() -> void:
+	var levels_gained := 0
 	while current_xp >= xp_to_next_level:
 		current_xp -= xp_to_next_level
 		player_current_level += 1
+		levels_gained += 1
 		xp_to_next_level = ceil(xp_to_next_level * xp_growth_multiplier)
-	level_up()
+	# Only fire when we actually levelled (before, this ran on EVERY xp pickup)
+	if levels_gained > 0:
+		level_up(levels_gained)
 
-func level_up() -> void:
+func level_up(levels_gained: int = 1) -> void:
 	effect_animation.play("level_up")
-	("======================")
+	leveled_up.emit(levels_gained)
+	print("======================")
 	print("LEVEL UP!")
 	print("Current Level: ", player_current_level)
 	print("XP remaining: ", current_xp)

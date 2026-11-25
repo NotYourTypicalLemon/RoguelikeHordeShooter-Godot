@@ -9,6 +9,11 @@
 [ext_resource type="Resource" uid="uid://dt0rionbt2e4e" path="res://resources/Enemies/orc.tres" id="8_hve3p"]
 [ext_resource type="PackedScene" uid="uid://cpycn5on48coh" path="res://spawn_manager.tscn" id="8_vef74"]
 [ext_resource type="Resource" uid="uid://boqvqhr0xpmto" path="res://resources/Enemies/soldier.tres" id="9_hve3p"]
+[ext_resource type="PackedScene" path="res://upgrade_screen.tscn" id="10_iotsf"]
+[ext_resource type="Script" uid="uid://cu8urvr1j540r" path="res://scripts/Upgrade_data.gd" id="11_lc2xo"]
+[ext_resource type="Resource" uid="uid://dnplxxub7jrsm" path="res://resources/Weapons/Upgrades/increase_fire_rate.tres" id="12_215e1"]
+[ext_resource type="Resource" uid="uid://cjvfopquj8yhj" path="res://resources/Weapons/Upgrades/increase_multishot_chance.tres" id="13_lc2xo"]
+[ext_resource type="Resource" uid="uid://di5gxcoo46kqs" path="res://resources/Weapons/Upgrades/increase_critical_chance.tres" id="14_215e1"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_eow3j"]
 texture = ExtResource("6_ryrav")
@@ -176,10 +181,7 @@ sources/0 = SubResource("TileSetAtlasSource_eow3j")
 [node name="game" type="Node2D" unique_id=947835598]
 
 [node name="player" parent="." unique_id=750423580 instance=ExtResource("1_80nbo")]
-gun_hold_distance = 7.0
-acceleration_speed = 800.0
-iframe_duration = 1.5
-camera_shake_amount = 2.0
+acceleration_speed = 600.0
 
 [node name="Camera2D" type="Camera2D" parent="player" unique_id=1320965223]
 scale = Vector2(3.3333333, 3.3333333)
@@ -225,3 +227,6 @@ position = Vector2(499, -30)
 
 [node name="point_06" type="Marker2D" parent="Spawn_manager/Spawn_point" unique_id=1514994323]
 position = Vector2(-631, -14)
+
+[node name="UpgradeScreen" parent="." unique_id=179834580 instance=ExtResource("10_iotsf")]
+upgrade_pool = Array[ExtResource("11_lc2xo")]([ExtResource("12_215e1"), ExtResource("13_lc2xo"), ExtResource("14_215e1")])

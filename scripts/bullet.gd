@@ -4,6 +4,7 @@ extends Area2D
 @export var damage: int = 1
 @export var speed: float = 800.0
 var has_pierced: int = 0
+var crit_tier: int = 0   # 0 = normal hit, 1+ = crit tier (set by gun.gd)
 var max_piercing_count: int
 
 
@@ -23,7 +24,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("enemy"):
 		if body.has_died:
 			return  # dead enemies don't consume pierce
-		body.take_damage(damage)
+		body.take_damage(damage, crit_tier)
 		has_pierced += 1
 		if has_pierced >= max_piercing_count + 1:
 			queue_free()

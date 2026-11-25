@@ -20,6 +20,9 @@ var flash_tween: Tween
 @export var separation_radius: float = 24.0
 @export var separation_strength: float = 1.5
 var lateral_bias: float
+@export var damage_number_offset: Vector2 = Vector2(0, -20)   # where the number appears, relative to the enemy origin
+@export var crit_shake_amount: float = 3.0                    # camera shake for a tier 1 crit (higher tiers shake more)
+var _last_number: DamageNumber = null                         # most recent number, so quick hits can merge into it
 
 #@export_group("Knockback")
 #@export var knock_back_force: float = 250.0     # starting push speed (px/s)
@@ -102,13 +105,36 @@ func enemy_attack() -> void:
 
 
 
-func take_damage(amount: int) -> void:
+func take_damage(amount: int, crit_tier: int = 0) -> void:
 	if has_died:
 		return
 	hit_flash()
+	_show_damage_number(amount, crit_tier)
+	if crit_tier > 0:
+		_crit_camera_shake(crit_tier)
 	enemy_current_health -= amount
 	if enemy_current_health <= 0:
 		die()
+
+# Hits landing within DamageNumber.MERGE_WINDOW_MS of each other (shotgun spread, piercing,
+# multishot) are added into ONE number instead of spawning a pile of overlapping ones.
+func _show_damage_number(amount: int, crit_tier: int) -> void:
+	if is_instance_valid(_last_number) and _last_number.can_merge():
+		_last_number.merge_hit(amount, crit_tier)
+	else:
+		# Parent is the level, not this enemy, so the number survives when the enemy despawns
+		_last_number = DamageNumber.spawn(get_tree().current_scene, global_position + damage_number_offset, amount, crit_tier)
+
+
+func _crit_camera_shake(crit_tier: int) -> void:
+	var cam := get_viewport().get_camera_2d()
+	if cam == null or not cam.has_method("apply_shake"):
+		return
+	# apply_shake() OVERWRITES the current strength, so never let a small crit shake cut a bigger one short
+	# Higher tiers shake harder: x1.0, x1.5, x2.0 ...
+	var strength := crit_shake_amount * (1.0 + 0.5 * (crit_tier - 1))
+	cam.apply_shake(maxf(float(cam.get("shake_strength")), strength))
+
 
 func die() -> void:
 	collision_shape_2d.set_deferred("disabled", true)

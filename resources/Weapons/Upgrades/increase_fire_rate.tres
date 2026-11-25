@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3 uid="uid://dnplxxub7jrsm"]
+
+[ext_resource type="Script" uid="uid://cu8urvr1j540r" path="res://scripts/Upgrade_data.gd" id="1_bgn8v"]
+
+[resource]
+script = ExtResource("1_bgn8v")
+title = "Increase Fire Rate"
+description = "x1.5 Fire Rate"
+stat = 1
+mode = 1
+value = 0.5
+metadata/_custom_type_script = "uid://cu8urvr1j540r"
