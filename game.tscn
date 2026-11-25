@@ -176,7 +176,7 @@ sources/0 = SubResource("TileSetAtlasSource_eow3j")
 [node name="game" type="Node2D" unique_id=947835598]
 
 [node name="player" parent="." unique_id=750423580 instance=ExtResource("1_80nbo")]
-gun_hold_distance = 10.0
+gun_hold_distance = 7.0
 acceleration_speed = 800.0
 iframe_duration = 1.5
 camera_shake_amount = 2.0
@@ -189,12 +189,14 @@ position_smoothing_enabled = true
 position_smoothing_speed = 2.0
 script = ExtResource("2_eow3j")
 
-[node name="gun" parent="player" unique_id=1949073944 instance=ExtResource("2_e2o6t")]
-position = Vector2(18, 3)
-weapon_data = ExtResource("3_fc0e3")
-
 [node name="gun_pivot" type="Marker2D" parent="player" unique_id=1140426435]
 position = Vector2(0, 5)
+
+[node name="gun" parent="player" unique_id=1949073944 groups=["gun"] instance=ExtResource("2_e2o6t")]
+z_index = 1
+position = Vector2(6, 4)
+scale = Vector2(0.7, 0.7)
+weapon_data = ExtResource("3_fc0e3")
 
 [node name="ground" type="TileMapLayer" parent="." unique_id=557136533]
 z_index = -1000

@@ -35,7 +35,9 @@ var has_died: bool = false
 
 var player_current_health: int
 var player_current_speed: float
+signal update_health(player_current_health, player_max_health)
 
+var current_weapon_slot = 1
 
 func _ready() -> void:
 	current_xp_cap = base_xp_cap
@@ -48,6 +50,7 @@ func _physics_process(delta: float) -> void:
 
 	if !has_died:
 		gun_handling()
+		#new_gunhandling()
 		get_input(delta)
 		move_and_slide()
 	else: return
@@ -77,6 +80,16 @@ func gun_handling() -> void:
 		gun.flip_v = true
 		animated_sprite_2d.flip_h = true
 	gun.look_at(get_global_mouse_position())
+	
+#func new_gunhandling() -> void:
+	#var mouse_direction := gun_pivot.global_position.direction_to(get_global_mouse_position())
+	#if mouse_direction.x > 0:
+		#gun.flip_v = false
+		#animated_sprite_2d.flip_h = false
+	#else:
+		#gun.flip_v = true
+		#animated_sprite_2d.flip_h = true
+	#gun.look_at(get_global_mouse_position())
 
 func take_damage(amount: int):
 	if is_invicible == false:
@@ -86,6 +99,7 @@ func take_damage(amount: int):
 		player_iframe_after_damaged.start()
 		is_invicible = true
 		animated_sprite_2d.set_deferred("modulate", "ffffff97")
+		update_health.emit(player_current_health)
 	elif is_invicible == true:
 		return
 	if (player_current_health <= 0):
@@ -119,7 +133,7 @@ func check_level_up() -> void:
 		player_current_level += 1
 		xp_to_next_level = ceil(xp_to_next_level * xp_growth_multiplier)
 	level_up()
-	
+
 func level_up() -> void:
 	effect_animation.play("level_up")
 	("======================")
@@ -128,3 +142,6 @@ func level_up() -> void:
 	print("XP remaining: ", current_xp)
 	print("XP required: ", xp_to_next_level)
 	print("======================")
+
+func switch_weapon() -> void:
+	pass

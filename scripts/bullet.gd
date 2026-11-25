@@ -31,5 +31,7 @@ func _on_body_entered(body: Node2D) -> void:
 			#queue_free()
 			
 		else: return
+	elif body.is_in_group("Player"):
+		return
 	else:
 		queue_free()  # hit a wall or other solid body

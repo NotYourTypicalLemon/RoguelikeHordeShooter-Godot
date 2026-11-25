@@ -3,12 +3,14 @@ class_name WeaponData
 
 @export_group("Weapon Information")
 @export var weapon_name: String = "Pistol"
+enum WeaponType {ASSAULT_RIFLE, SNIPER_RIFLE, SHOTGUN, SPECIAL}
+@export var weapon_type: WeaponType = WeaponType.ASSAULT_RIFLE
 
 
 @export_group("Combat Statistics")
 @export var damage: int = 10
 @export var max_bullet: int = 7
-@export var fire_interval: float = 0.3
+@export var fire_rate: float = 0.3
 @export var reload_duration: float = 1.5
 @export var crit_multiplier: float = 1.5
 @export var crit_chance: float = 0
@@ -19,6 +21,14 @@ class_name WeaponData
 @export var screen_shake_amount: float = 0.4
 enum ReloadType { MAGAZINE, PER_BULLET }
 @export var reload_type: ReloadType = ReloadType.MAGAZINE
+
+@export_group("Stats Scaling")
+@export var damage_scaling: float = 1
+@export var crit_chance_scaling: float = 1
+@export var crit_damage_scaling: float = 1
+@export var multi_shot_chance_scaling: float = 1
+@export var multi_shot_bullet_number_scaling: float = 1
+@export var fire_rate_scaling: float = 1
 
 
 @export_group("Bullet Statistics")
