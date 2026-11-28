@@ -29,6 +29,15 @@ var current_multishot_multiplier: int
 var current_bullet_spread: float
 #var current_reload_time: float
 var current_max_piercing_count: int = 1   # how many enemies it can hit
+
+# Elemental effects: chance is per BULLET, in percent (0-100)
+var current_fire_chance: float
+var current_burn_ratio: float          # burn damage per second, as a fraction of the hit's damage
+var current_ice_chance: float
+var current_slow_amount: float         # 0.35 = 35% slower
+var current_lightning_chance: float
+var current_chain_count: int           # extra enemies the bolt jumps to
+var current_chain_damage_ratio: float
 #signal ammo_update(current_bullet)
 
 
@@ -45,6 +54,13 @@ func _ready() -> void:
 	current_multishot_multiplier = weapon_data.multishot_multiplier
 	current_bullet_spread = weapon_data.bullet_spread
 	current_max_piercing_count = weapon_data.pierecing_count
+	current_fire_chance = weapon_data.fire_chance
+	current_burn_ratio = weapon_data.burn_damage_ratio
+	current_ice_chance = weapon_data.ice_chance
+	current_slow_amount = weapon_data.slow_amount
+	current_lightning_chance = weapon_data.lightning_chance
+	current_chain_count = weapon_data.chain_count
+	current_chain_damage_ratio = weapon_data.chain_damage_ratio
 	#current_reload_time = weapon_data.reload_duration
 
 	#reload_time.wait_time = current_reload_time
@@ -125,6 +141,14 @@ func bullet_handling() -> void:
 	new_bullet.damage = final_damage
 	new_bullet.crit_tier = crit_tier
 	new_bullet.speed = current_bullet_speed
+	# Elemental procs are rolled per bullet, so the bullet itself carries (and shows) its effect
+	if randf_range(0.0, 100.0) < current_fire_chance:
+		new_bullet.burn_ratio = current_burn_ratio
+	if randf_range(0.0, 100.0) < current_ice_chance:
+		new_bullet.slow_amount = current_slow_amount
+	if randf_range(0.0, 100.0) < current_lightning_chance:
+		new_bullet.chain_jumps = current_chain_count
+		new_bullet.chain_damage_ratio = current_chain_damage_ratio
 	get_tree().current_scene.add_child(new_bullet)
 	new_bullet.global_position = gun_point_pos.global_position
 	new_bullet.global_rotation = gun_point_pos.global_rotation + random_spread
@@ -140,24 +164,30 @@ func bullet_handling() -> void:
 # Called by upgrade_screen.gd when the player picks a card.
 # We only ever touch the current_* values - never weapon_data, which is a shared
 # Resource and would permanently change the .tres for every weapon/run using it.
-func apply_upgrade(upgrade: UpgradeData) -> void:
+func apply_upgrade(upgrade: UpgradeData, tier: int = 0) -> void:
 	match upgrade.stat:
 		UpgradeData.Stat.DAMAGE:
-			current_damage = maxi(1, roundi(upgrade.apply_to(current_damage)))
+			current_damage = maxi(1, roundi(upgrade.apply_to(current_damage, tier)))
 		UpgradeData.Stat.FIRE_RATE:
-			current_fire_rate = maxf(MIN_FIRE_INTERVAL, upgrade.apply_to(current_fire_rate))
+			current_fire_rate = maxf(MIN_FIRE_INTERVAL, upgrade.apply_to(current_fire_rate, tier))
 			time_between_shot.wait_time = current_fire_rate   # timer only reads this on its next start()
 		UpgradeData.Stat.CRIT_CHANCE:
-			current_crit_chance = clampf(upgrade.apply_to(current_crit_chance), 0.0, MAX_CRIT_TIER * 100.0)   # 300% = guaranteed max tier
+			current_crit_chance = clampf(upgrade.apply_to(current_crit_chance, tier), 0.0, MAX_CRIT_TIER * 100.0)   # 300% = guaranteed max tier
 		UpgradeData.Stat.CRIT_MULTIPLIER:
-			current_crit_multiplier = upgrade.apply_to(current_crit_multiplier)
+			current_crit_multiplier = upgrade.apply_to(current_crit_multiplier, tier)
 		UpgradeData.Stat.MULTISHOT_CHANCE:
-			current_multishot_chance = maxf(0.0, upgrade.apply_to(current_multishot_chance))   # no upper cap: >100% raises the tier
+			current_multishot_chance = maxf(0.0, upgrade.apply_to(current_multishot_chance, tier))   # no upper cap: >100% raises the tier
 		UpgradeData.Stat.MULTISHOT_COUNT:
-			current_multishot_multiplier = maxi(1, roundi(upgrade.apply_to(current_multishot_multiplier)))
+			current_multishot_multiplier = maxi(1, roundi(upgrade.apply_to(current_multishot_multiplier, tier)))
 		UpgradeData.Stat.BULLET_SPEED:
-			current_bullet_speed = upgrade.apply_to(current_bullet_speed)
+			current_bullet_speed = upgrade.apply_to(current_bullet_speed, tier)
 		UpgradeData.Stat.SPREAD:
-			current_bullet_spread = maxf(0.0, upgrade.apply_to(current_bullet_spread))
+			current_bullet_spread = maxf(0.0, upgrade.apply_to(current_bullet_spread, tier))
 		UpgradeData.Stat.PIERCING:
-			current_max_piercing_count = maxi(0, roundi(upgrade.apply_to(current_max_piercing_count)))
+			current_max_piercing_count = maxi(0, roundi(upgrade.apply_to(current_max_piercing_count, tier)))
+		UpgradeData.Stat.FIRE_CHANCE:
+			current_fire_chance = clampf(upgrade.apply_to(current_fire_chance, tier), 0.0, 100.0)
+		UpgradeData.Stat.ICE_CHANCE:
+			current_ice_chance = clampf(upgrade.apply_to(current_ice_chance, tier), 0.0, 100.0)
+		UpgradeData.Stat.LIGHTNING_CHANCE:
+			current_lightning_chance = clampf(upgrade.apply_to(current_lightning_chance, tier), 0.0, 100.0)

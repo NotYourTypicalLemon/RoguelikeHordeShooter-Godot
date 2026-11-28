@@ -30,6 +30,7 @@ var _last_number: DamageNumber = null                         # most recent numb
 #@export var knockback_stun_speed: float = 30.0  # chasing is paused while the push is above this
 
 var knockback_velocity: Vector2 = Vector2.ZERO
+var status_effects: StatusEffects   # burn / slow, created in _ready()
 
 var is_attacking: bool = false
 @onready var despawn_after_time: Timer = $despawn_after_time
@@ -44,6 +45,9 @@ func _ready() -> void:
 	current_hit_frame = enemy_data.hit_frame
 	enemy_current_health = enemy_data.enemy_max_health
 	player = get_tree().get_first_node_in_group("Player")
+	status_effects = StatusEffects.new()
+	add_child(status_effects)
+	status_effects.setup(self, animated_sprite_2d)
 
 func _physics_process(delta: float) -> void:
 	if is_instance_valid(player) and !has_died:
@@ -78,7 +82,7 @@ func enemy_chase() -> void:
 		var to_player := global_position.direction_to(player.global_position)
 		to_player += to_player.orthogonal() * lateral_bias
 		var direction := (to_player + get_separation() * separation_strength).normalized()
-		velocity = direction * enemy_data.speed
+		velocity = direction * enemy_data.speed * status_effects.speed_multiplier()   # chilled enemies are slower
 		attack_interval.stop()
 		animated_sprite_2d.play("running")
 	else:
@@ -115,6 +119,30 @@ func take_damage(amount: int, crit_tier: int = 0) -> void:
 	enemy_current_health -= amount
 	if enemy_current_health <= 0:
 		die()
+
+# --- Elemental effects (called by bullet.gd) ---
+func apply_burn(dps: float) -> void:
+	if not has_died:
+		status_effects.apply_burn(dps)
+
+
+func apply_slow(amount: float) -> void:
+	if not has_died:
+		status_effects.apply_slow(amount)
+
+
+# Damage that isn't a direct bullet hit (burn ticks, chain lightning). Skips the crit shake and
+# the number-merging, and only flashes white when asked (burn ticks would flash constantly).
+func take_status_damage(amount: int, color: Color, flash: bool = false) -> void:
+	if has_died:
+		return
+	if flash:
+		hit_flash()
+	DamageNumber.spawn(get_tree().current_scene, global_position + damage_number_offset, amount, 0, color)
+	enemy_current_health -= amount
+	if enemy_current_health <= 0:
+		die()
+
 
 # Hits landing within DamageNumber.MERGE_WINDOW_MS of each other (shotgun spread, piercing,
 # multishot) are added into ONE number instead of spawning a pile of overlapping ones.

@@ -11,9 +11,9 @@
 [ext_resource type="Resource" uid="uid://boqvqhr0xpmto" path="res://resources/Enemies/soldier.tres" id="9_hve3p"]
 [ext_resource type="PackedScene" path="res://upgrade_screen.tscn" id="10_iotsf"]
 [ext_resource type="Script" uid="uid://cu8urvr1j540r" path="res://scripts/Upgrade_data.gd" id="11_lc2xo"]
-[ext_resource type="Resource" uid="uid://dnplxxub7jrsm" path="res://resources/Weapons/Upgrades/increase_fire_rate.tres" id="12_215e1"]
-[ext_resource type="Resource" uid="uid://cjvfopquj8yhj" path="res://resources/Weapons/Upgrades/increase_multishot_chance.tres" id="13_lc2xo"]
-[ext_resource type="Resource" uid="uid://di5gxcoo46kqs" path="res://resources/Weapons/Upgrades/increase_critical_chance.tres" id="14_215e1"]
+[ext_resource type="Resource" uid="uid://6a24lpgcyewg" path="res://resources/Weapons/Upgrades/test2.tres" id="12_215e1"]
+[ext_resource type="Resource" uid="uid://bdcaqax3070lp" path="res://resources/Weapons/Upgrades/test3.tres" id="13_7sc4i"]
+[ext_resource type="Resource" uid="uid://cdfppjat4li1r" path="res://resources/Weapons/Upgrades/test.tres" id="14_80cx4"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_eow3j"]
 texture = ExtResource("6_ryrav")
@@ -207,6 +207,10 @@ tile_set = SubResource("TileSet_sn8xv")
 
 [node name="Spawn_manager" parent="." unique_id=1333634979 instance=ExtResource("8_vef74")]
 enemy_pool = Array[ExtResource("7_vef74")]([ExtResource("9_hve3p"), ExtResource("8_hve3p")])
+base_wave_budget = 30.0
+spawn_interval = 0.2
+exponential_value = 2.0
+time_between_wave = 2.0
 
 [node name="Spawn_point" type="Node2D" parent="Spawn_manager" unique_id=1936792498]
 
@@ -229,4 +233,5 @@ position = Vector2(499, -30)
 position = Vector2(-631, -14)
 
 [node name="UpgradeScreen" parent="." unique_id=179834580 instance=ExtResource("10_iotsf")]
-upgrade_pool = Array[ExtResource("11_lc2xo")]([ExtResource("12_215e1"), ExtResource("13_lc2xo"), ExtResource("14_215e1")])
+visible = false
+upgrade_pool = Array[ExtResource("11_lc2xo")]([ExtResource("12_215e1"), ExtResource("13_7sc4i"), ExtResource("14_80cx4")])

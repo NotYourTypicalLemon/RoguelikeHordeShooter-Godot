@@ -6,7 +6,7 @@
 script = ExtResource("1_vxorv")
 damage = 50
 max_bullet = 0
-fire_rate = 0.1
+fire_rate = 1.0
 multishot_multiplier = 2
 pierecing_count = 0
 screen_shake_amount = 1.2

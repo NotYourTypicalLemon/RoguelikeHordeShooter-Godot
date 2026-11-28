@@ -1,20 +1,54 @@
 extends CanvasLayer
 
-@export var upgrade_pool: Array[UpgradeData] = []
 const CHOICES_PER_LEVEL: int = 3   # the screen always offers exactly this many cards
+const ICON_DIR := "res://upgrade_icons/"   # where the icon PNGs live (change if you put them elsewhere)
 
+# --- Rarity odds ---------------------------------------------------------------------------
+# Every card rolls a rarity, top rarity first. The chance of hitting a rarity grows with the
+# player's level, so early levels are mostly grey and late levels are full of gold.
+#   chance (%) = min(BASE + PER_LEVEL * (level - 1), MAX)
+# Whatever isn't hit falls through to the next rarity down, and Common catches the rest.
+# One entry per rarity, in the same order as UpgradeData.Rarity:   Common, Rare, Super Rare, Unique
+const RARITY_BASE_CHANCE := [0.0, 15.0, 4.0, 1.0]
+const RARITY_CHANCE_PER_LEVEL := [0.0, 1.5, 0.8, 0.4]
+const RARITY_MAX_CHANCE := [0.0, 60.0, 35.0, 15.0]
+
+@export var upgrade_pool: Array[UpgradeData] = []
+
+@onready var dim: ColorRect = $Dim
+@onready var center: CenterContainer = $Center
 @onready var title_label: Label = $Center/VBox/TitleLabel
 @onready var cards: HBoxContainer = $Center/VBox/Cards
 
+var subtitle_label: Label
+var hint_label: Label
 var player: Node2D = null
 var pending_level_ups: int = 0   # level-ups waiting for the player to pick
 var is_open: bool = false
+
+
+# A rolled card: which upgrade, at which rarity
+class Offer:
+	var upgrade: UpgradeData
+	var tier: int
+
+	func _init(p_upgrade: UpgradeData, p_tier: int) -> void:
+		upgrade = p_upgrade
+		tier = p_tier
 
 
 func _ready() -> void:
 	# This node must keep running while the tree is paused, otherwise the buttons are dead.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
+
+	# Extra header/footer labels are created here so the .tscn doesn't need to change
+	var vbox: VBoxContainer = $Center/VBox
+	subtitle_label = Label.new()
+	vbox.add_child(subtitle_label)
+	vbox.move_child(subtitle_label, title_label.get_index() + 1)
+	hint_label = Label.new()
+	vbox.add_child(hint_label)
 
 	player = get_tree().get_first_node_in_group("Player")
 	if player == null:
@@ -24,6 +58,7 @@ func _ready() -> void:
 
 	if upgrade_pool.is_empty():
 		return
+		#upgrade_pool = _default_pool()
 
 
 func _on_player_leveled_up(levels_gained: int) -> void:
@@ -43,21 +78,26 @@ func _open_next() -> void:
 	get_tree().paused = true
 	show()
 
-	title_label.text = "LEVEL UP!"
-	if pending_level_ups > 0:
-		title_label.text += "  (+%d more)" % pending_level_ups
+	# With several level-ups queued, this is the level the CURRENT pick is for
+	var level: int = player.player_current_level - pending_level_ups
+	var s := _ui_scale()
+
+	_style_header(level, s)
+	_fade_in()
 
 	# remove_child (not just queue_free) so old cards are gone immediately
 	for child in cards.get_children():
 		cards.remove_child(child)
 		child.queue_free()
 
-	for upgrade in _roll_choices():
-		cards.add_child(_make_card(upgrade))
-
-	# Lets keyboard / controller players pick too
-	if cards.get_child_count() > 0:
-		cards.get_child(0).grab_focus.call_deferred()
+	cards.add_theme_constant_override("separation", int(18 * s))
+	var offers := _roll_offers(level)
+	for i in offers.size():
+		var card := UpgradeCard.new()
+		card.setup(offers[i].upgrade, offers[i].tier, s)
+		card.chosen.connect(_on_card_picked)
+		cards.add_child(card)
+		card.appear(0.07 * i, i == 0)   # staggered pop-in, first card gets keyboard focus
 
 
 func _close() -> void:
@@ -66,80 +106,163 @@ func _close() -> void:
 	get_tree().paused = false
 
 
-func _make_card(upgrade: UpgradeData) -> Button:
-	var card := Button.new()
-	card.custom_minimum_size = Vector2(160, 90)
-	card.text = "%s\n\n%s" % [upgrade.title, upgrade.description]
-	card.pressed.connect(_on_card_picked.bind(upgrade))
-	return card
-
-
-func _on_card_picked(upgrade: UpgradeData) -> void:
-	player.gun.apply_upgrade(upgrade)
-	print("Picked upgrade: ", upgrade.title)
+func _on_card_picked(upgrade: UpgradeData, tier: int) -> void:
+	player.gun.apply_upgrade(upgrade, tier)
+	print("Picked upgrade: ", upgrade.title, " (", UpgradeData.RARITY_NAMES[tier], ")")
 	_open_next()
 
 
-# Always returns CHOICES_PER_LEVEL upgrades.
-func _roll_choices() -> Array[UpgradeData]:
-	var result: Array[UpgradeData] = _pick_unique(_valid_upgrades(upgrade_pool), CHOICES_PER_LEVEL)
+# Number keys 1-3 pick a card too
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_open:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var index: int = event.keycode - KEY_1
+		if index >= 0 and index < cards.get_child_count():
+			var card := cards.get_child(index) as UpgradeCard
+			if card != null and not card.disabled:
+				get_viewport().set_input_as_handled()
+				card.pressed.emit()
 
-	# Your pool has fewer than 3 usable upgrades? Top up from the built-in ones,
-	# skipping any with the same title as a card already chosen.
-	if result.size() < CHOICES_PER_LEVEL:
-		var taken: Array[String] = []
-		for u in result:
-			taken.append(u.title)
-		var extra: Array[UpgradeData] = []
+
+# ---------------------------------------------------------------- look
+
+# Sizes everything from the viewport so the cards fit whatever base resolution the game uses
+func _ui_scale() -> float:
+	var vp := get_viewport().get_visible_rect().size
+	var card_width := clampf(minf(vp.x * 0.2, vp.y * 0.36), 90.0, 220.0)
+	return card_width / UpgradeCard.BASE_WIDTH
+
+
+func _style_header(level: int, s: float) -> void:
+	title_label.text = "LEVEL UP!"
+	title_label.add_theme_font_size_override("font_size", int(40 * s))
+	title_label.add_theme_color_override("font_color", UpgradeData.RARITY_COLORS[UpgradeData.Rarity.UNIQUE])
+	title_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	title_label.add_theme_constant_override("outline_size", int(8 * s))
+
+	subtitle_label.text = "Level %d  -  choose an upgrade" % level
+	if pending_level_ups > 0:
+		subtitle_label.text += "   (+%d more)" % pending_level_ups
+	subtitle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle_label.add_theme_font_size_override("font_size", int(16 * s))
+	subtitle_label.add_theme_color_override("font_color", Color("c5cbd3"))
+
+	hint_label.text = "Click a card or press 1 / 2 / 3"
+	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint_label.add_theme_font_size_override("font_size", int(12 * s))
+	hint_label.add_theme_color_override("font_color", Color("7d8590"))
+
+	$Center/VBox.add_theme_constant_override("separation", int(14 * s))
+
+
+func _fade_in() -> void:
+	dim.modulate.a = 0.0
+	center.modulate.a = 0.0
+	var t := create_tween().set_parallel(true)
+	t.tween_property(dim, "modulate:a", 1.0, 0.2)
+	t.tween_property(center, "modulate:a", 1.0, 0.15)
+
+
+# ---------------------------------------------------------------- rolling
+
+# Always returns CHOICES_PER_LEVEL offers, all different upgrades.
+func _roll_offers(level: int) -> Array[Offer]:
+	var candidates := _build_candidates()
+	var offers: Array[Offer] = []
+	for i in CHOICES_PER_LEVEL:
+		var offer := _pick_offer(candidates, _roll_rarity(level))
+		if offer == null:
+			break
+		candidates.erase(offer.upgrade)   # no upgrade is offered twice on one screen
+		offers.append(offer)
+	return offers
+
+
+# Your pool, topped up with the built-in upgrades when it has fewer than 3 usable entries
+func _build_candidates() -> Array[UpgradeData]:
+	var list := _valid_upgrades(upgrade_pool)
+	if list.size() < CHOICES_PER_LEVEL:
+		var titles: Array[String] = []
+		for u in list:
+			titles.append(u.title)
 		for u in _valid_upgrades(_default_pool()):
-			if not taken.has(u.title):
-				extra.append(u)
-		result.append_array(_pick_unique(extra, CHOICES_PER_LEVEL - result.size()))
-
-	return result
+			if not titles.has(u.title):
+				list.append(u)
+	return list
 
 
 func _valid_upgrades(source: Array[UpgradeData]) -> Array[UpgradeData]:
 	var valid: Array[UpgradeData] = []
 	for u in source:
-		if u != null and u.weight > 0.0:
+		if u != null and not u.tier_values.is_empty():
 			valid.append(u)
 	return valid
 
 
-# Weighted pick WITHOUT replacement, so the cards are always different from each other.
-func _pick_unique(pool: Array[UpgradeData], count: int) -> Array[UpgradeData]:
-	var remaining: Array[UpgradeData] = pool.duplicate()
-	var result: Array[UpgradeData] = []
-	while result.size() < count and not remaining.is_empty():
-		var total := 0.0
-		for u in remaining:
-			total += u.weight
-
-		var roll := randf() * total
-		var picked: UpgradeData = remaining.back()   # safety net for float rounding
-		for u in remaining:
-			roll -= u.weight
-			if roll <= 0.0:
-				picked = u
-				break
-
-		result.append(picked)
-		remaining.erase(picked)
-	return result
+# Rolls a rarity for one card, top rarity first (see the odds at the top of this file)
+func _roll_rarity(level: int) -> int:
+	for tier in range(RARITY_BASE_CHANCE.size() - 1, 0, -1):
+		var chance := minf(RARITY_BASE_CHANCE[tier] + RARITY_CHANCE_PER_LEVEL[tier] * (level - 1), RARITY_MAX_CHANCE[tier])
+		if randf() * 100.0 < chance:
+			return tier
+	return UpgradeData.Rarity.COMMON
 
 
- #Used when the upgrade_pool isn't filled in the inspector, so you can test immediately.
+# Picks a random upgrade that exists at `tier`. If none does (e.g. nothing left has a Unique
+# version), steps down to the next rarity that has one.
+func _pick_offer(candidates: Array[UpgradeData], tier: int) -> Offer:
+	for t in range(tier, -1, -1):
+		var options: Array[UpgradeData] = []
+		for u in candidates:
+			if u.has_tier(t):
+				options.append(u)
+		if not options.is_empty():
+			return Offer.new(options.pick_random(), t)
+	# Nothing has a tier at or below the roll (all start higher): use each upgrade's lowest tier
+	if not candidates.is_empty():
+		var u: UpgradeData = candidates.pick_random()
+		return Offer.new(u, u.first_tier)
+	return null
+
+
+# ---------------------------------------------------------------- built-in upgrades
+
+func _icon(file_name: String) -> Texture2D:
+	var path := ICON_DIR + file_name + ".png"
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+
+
+# Used when the upgrade_pool isn't filled in the inspector, so you can test immediately.
+# Each list is one value per rarity: Common, Rare, Super Rare, Unique.
 func _default_pool() -> Array[UpgradeData]:
 	var list: Array[UpgradeData] = [
-		#UpgradeData.make("Heavy Rounds", "+25% damage", UpgradeData.Stat.DAMAGE, UpgradeData.Mode.MULTIPLY, 1.25),
-		#UpgradeData.make("Rapid Fire", "~15% faster shooting", UpgradeData.Stat.FIRE_RATE, UpgradeData.Mode.MULTIPLY, 0.87),
-		#UpgradeData.make("Sharpshooter", "+10% crit chance", UpgradeData.Stat.CRIT_CHANCE, UpgradeData.Mode.ADD, 10.0),
-		#UpgradeData.make("Brutal Crits", "+0.5x crit damage", UpgradeData.Stat.CRIT_MULTIPLIER, UpgradeData.Mode.ADD, 0.5),
-		#UpgradeData.make("Lucky Shots", "+10% multishot chance", UpgradeData.Stat.MULTISHOT_CHANCE, UpgradeData.Mode.ADD, 10.0),
-		#UpgradeData.make("Double Barrel", "+1 bullet on multishot", UpgradeData.Stat.MULTISHOT_COUNT, UpgradeData.Mode.ADD, 1.0, 0.5),
-		#UpgradeData.make("Steady Hands", "-30% bullet spread", UpgradeData.Stat.SPREAD, UpgradeData.Mode.MULTIPLY, 0.7),
-		#UpgradeData.make("Piercing Rounds", "+1 pierce", UpgradeData.Stat.PIERCING, UpgradeData.Mode.ADD, 1.0),
-		#UpgradeData.make("Velocity", "+20% bullet speed", UpgradeData.Stat.BULLET_SPEED, UpgradeData.Mode.MULTIPLY, 1.2),
+		UpgradeData.make("Heavy Rounds", "+{v}% damage", _icon("damage"),
+			UpgradeData.Stat.DAMAGE, UpgradeData.Mode.MULTIPLY, [1.10, 1.20, 1.35, 1.60]),
+		UpgradeData.make("Rapid Fire", "+{v}% fire rate", _icon("fire_rate"),
+			UpgradeData.Stat.FIRE_RATE, UpgradeData.Mode.MULTIPLY, [0.91, 0.83, 0.74, 0.625]),
+		UpgradeData.make("Sharpshooter", "+{v}% crit chance", _icon("crit_chance"),
+			UpgradeData.Stat.CRIT_CHANCE, UpgradeData.Mode.ADD, [5.0, 10.0, 20.0, 40.0]),
+		UpgradeData.make("Brutal Crits", "+{v}x crit damage", _icon("crit_damage"),
+			UpgradeData.Stat.CRIT_MULTIPLIER, UpgradeData.Mode.ADD, [0.2, 0.4, 0.7, 1.2]),
+		UpgradeData.make("Lucky Shots", "+{v}% multishot chance", _icon("multishot_chance"),
+			UpgradeData.Stat.MULTISHOT_CHANCE, UpgradeData.Mode.ADD, [10.0, 20.0, 35.0, 60.0]),
+		# Only exists from Super Rare up: [Super Rare, Unique]
+		UpgradeData.make("Double Barrel", "+{v} extra bullet when multishot triggers", _icon("multishot_count"),
+			UpgradeData.Stat.MULTISHOT_COUNT, UpgradeData.Mode.ADD, [1.0, 2.0], UpgradeData.Rarity.SUPER_RARE),
+		UpgradeData.make("Steady Hands", "-{v}% bullet spread", _icon("spread"),
+			UpgradeData.Stat.SPREAD, UpgradeData.Mode.MULTIPLY, [0.90, 0.80, 0.65, 0.45]),
+		# Only exists from Rare up: [Rare, Super Rare, Unique]
+		UpgradeData.make("Piercing Rounds", "+{v} pierce", _icon("piercing"),
+			UpgradeData.Stat.PIERCING, UpgradeData.Mode.ADD, [1.0, 2.0, 3.0], UpgradeData.Rarity.RARE),
+		UpgradeData.make("Velocity", "+{v}% bullet speed", _icon("bullet_speed"),
+			UpgradeData.Stat.BULLET_SPEED, UpgradeData.Mode.MULTIPLY, [1.10, 1.20, 1.35, 1.60]),
+		# Elemental bullets: each is a per-bullet chance
+		UpgradeData.make("Incendiary Rounds", "+{v}% chance to ignite enemies", _icon("fire"),
+			UpgradeData.Stat.FIRE_CHANCE, UpgradeData.Mode.ADD, [5.0, 10.0, 20.0, 35.0]),
+		UpgradeData.make("Frostbite Rounds", "+{v}% chance to slow enemies", _icon("ice"),
+			UpgradeData.Stat.ICE_CHANCE, UpgradeData.Mode.ADD, [5.0, 10.0, 20.0, 35.0]),
+		UpgradeData.make("Storm Rounds", "+{v}% chance to chain lightning", _icon("lightning"),
+			UpgradeData.Stat.LIGHTNING_CHANCE, UpgradeData.Mode.ADD, [5.0, 10.0, 20.0, 35.0]),
 	]
 	return list

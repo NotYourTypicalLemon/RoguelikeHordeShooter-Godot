@@ -33,3 +33,12 @@ enum ReloadType { MAGAZINE, PER_BULLET }
 
 @export_group("Bullet Statistics")
 @export var bullet_speed: float = 800.0
+
+@export_group("Elemental Effects")
+@export var fire_chance: float = 0            # % chance per bullet to set enemies on fire
+@export var burn_damage_ratio: float = 0.4    # burn damage per second, as a fraction of the hit's damage (burns for 3s)
+@export var ice_chance: float = 0             # % chance per bullet to slow enemies
+@export var slow_amount: float = 0.35         # 0.35 = enemies move and attack 35% slower for 2.5s
+@export var lightning_chance: float = 0       # % chance per bullet to chain lightning
+@export var chain_count: int = 2              # how many extra enemies the bolt jumps to
+@export var chain_damage_ratio: float = 0.6   # first jump deals this fraction of the hit's damage
