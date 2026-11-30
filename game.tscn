@@ -12,15 +12,23 @@
 [ext_resource type="PackedScene" path="res://upgrade_screen.tscn" id="10_iotsf"]
 [ext_resource type="Script" uid="uid://cu8urvr1j540r" path="res://scripts/Upgrade_data.gd" id="11_lc2xo"]
 [ext_resource type="Resource" uid="uid://bxtoivrqphof" path="res://resources/Upgrades/Crit_chance.tres" id="12_e36ub"]
+[ext_resource type="Resource" uid="uid://cr0is3vljp26c" path="res://resources/Upgrades/explodes_on_death.tres" id="12_lc2xo"]
+[ext_resource type="Resource" uid="uid://ch4aui2tmvond" path="res://resources/Upgrades/Player_health.tres" id="13_7sc4i"]
 [ext_resource type="Resource" uid="uid://bkcyxnc76oukk" path="res://resources/Upgrades/Crit_dmg.tres" id="13_hb5m1"]
+[ext_resource type="Resource" uid="uid://c882v7xexqci" path="res://resources/Upgrades/Player_speed.tres" id="14_80cx4"]
 [ext_resource type="Resource" uid="uid://c0hpss87ayd0x" path="res://resources/Upgrades/Damage.tres" id="14_x5p1p"]
 [ext_resource type="PackedScene" path="res://hud.tscn" id="15_7sc4i"]
 [ext_resource type="Resource" uid="uid://cx2qani1egv6k" path="res://resources/Upgrades/Fire.tres" id="15_qhcbd"]
 [ext_resource type="Resource" uid="uid://bqr386kkl1b77" path="res://resources/Upgrades/Ice.tres" id="16_f1jbl"]
 [ext_resource type="Resource" uid="uid://dhplxkgmphpvn" path="res://resources/Upgrades/Lightning.tres" id="17_vaj68"]
 [ext_resource type="Resource" uid="uid://o4t4v1r6613g" path="res://resources/Upgrades/Multishot_chance.tres" id="18_i2p71"]
+[ext_resource type="Resource" uid="uid://duf22qtioe2ha" path="res://resources/Upgrades/Healing_shot.tres" id="18_xa8c5"]
 [ext_resource type="Resource" uid="uid://b7fher7v303wf" path="res://resources/Upgrades/Pierce.tres" id="19_xa8c5"]
+[ext_resource type="Resource" uid="uid://bq8gcyi1fanx4" path="res://resources/Upgrades/increase_damage_after_x_shot.tres" id="20_bnpwn"]
 [ext_resource type="Resource" uid="uid://b065qf6k74x8n" path="res://resources/Upgrades/Firerate.tres" id="20_hb5m1"]
+[ext_resource type="Resource" uid="uid://d1aieyxd8sllw" path="res://resources/Upgrades/kill_increase_firerate.tres" id="21_36jdj"]
+[ext_resource type="Resource" uid="uid://crg4liyaecech" path="res://resources/Upgrades/kill_perma_increase_damage.tres" id="22_xfvwf"]
+[ext_resource type="Resource" uid="uid://c42c1efimlhoc" path="res://resources/Upgrades/xp_gain.tres" id="25_5b14r"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_eow3j"]
 texture = ExtResource("6_ryrav")
@@ -189,6 +197,7 @@ sources/0 = SubResource("TileSetAtlasSource_eow3j")
 
 [node name="player" parent="." unique_id=750423580 instance=ExtResource("1_80nbo")]
 acceleration_speed = 600.0
+xp_growth_multiplier = 1.2
 
 [node name="Camera2D" type="Camera2D" parent="player" unique_id=1320965223]
 scale = Vector2(3.3333333, 3.3333333)
@@ -217,6 +226,10 @@ enemy_pool = Array[ExtResource("7_vef74")]([ExtResource("9_hve3p"), ExtResource(
 base_wave_budget = 30.0
 spawn_interval = 0.2
 exponential_value = 2.0
+boss_base_enemy = ExtResource("8_hve3p")
+boss_stat_multiplier = 1000.0
+boss_speed_multiplier = 1.0
+boss_visual_scale = 2.0
 time_between_wave = 2.0
 
 [node name="Spawn_point" type="Node2D" parent="Spawn_manager" unique_id=1936792498]
@@ -241,6 +254,6 @@ position = Vector2(-631, -14)
 
 [node name="UpgradeScreen" parent="." unique_id=179834580 instance=ExtResource("10_iotsf")]
 visible = false
-upgrade_pool = Array[ExtResource("11_lc2xo")]([ExtResource("12_e36ub"), ExtResource("13_hb5m1"), ExtResource("14_x5p1p"), ExtResource("15_qhcbd"), ExtResource("16_f1jbl"), ExtResource("17_vaj68"), ExtResource("18_i2p71"), ExtResource("19_xa8c5"), ExtResource("20_hb5m1")])
+upgrade_pool = Array[ExtResource("11_lc2xo")]([ExtResource("12_e36ub"), ExtResource("13_hb5m1"), ExtResource("14_x5p1p"), ExtResource("12_lc2xo"), ExtResource("15_qhcbd"), ExtResource("20_hb5m1"), ExtResource("18_xa8c5"), ExtResource("16_f1jbl"), ExtResource("20_bnpwn"), ExtResource("21_36jdj"), ExtResource("22_xfvwf"), ExtResource("17_vaj68"), ExtResource("18_i2p71"), ExtResource("19_xa8c5"), ExtResource("13_7sc4i"), ExtResource("14_80cx4"), ExtResource("25_5b14r")])
 
 [node name="HUD" parent="." unique_id=900023882 instance=ExtResource("15_7sc4i")]

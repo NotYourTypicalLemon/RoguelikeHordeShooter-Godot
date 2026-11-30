@@ -5,6 +5,8 @@
 [resource]
 script = ExtResource("1_vrlb2")
 title = "Eat shit"
-description = "+{v} critical damage"
-tier_values = Array[float]([5.0, 10.0, 20.0, 30.0])
+description = "+{v}% critical damage"
+stat = 3
+mode = 1
+tier_values = Array[float]([1.2, 1.4, 1.6, 2.0])
 metadata/_custom_type_script = "uid://cu8urvr1j540r"

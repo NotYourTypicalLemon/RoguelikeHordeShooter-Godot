@@ -1,0 +1,118 @@
+[gd_scene format=3 uid="uid://bgcyo8jpcivob"]
+
+[ext_resource type="Script" uid="uid://q87ejr0kw6h" path="res://scripts/main_menu.gd" id="1"]
+
+[node name="MainMenu" type="Control" unique_id=48216237]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+game_scene_path = "uid://bwogx34520lb3"
+
+[node name="Background" type="ColorRect" parent="." unique_id=1647494070]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.055, 0.055, 0.075, 1)
+
+[node name="Atmosphere" type="Control" parent="." unique_id=1445582809]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MainLayout" type="MarginContainer" parent="." unique_id=419435181]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 110
+theme_override_constants/margin_top = 85
+theme_override_constants/margin_right = 50
+theme_override_constants/margin_bottom = 70
+
+[node name="MenuContainer" type="VBoxContainer" parent="MainLayout" unique_id=1514133047]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="GameTitle" type="Label" parent="MainLayout/MenuContainer" unique_id=282228392]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.9, 0.92, 1)
+theme_override_font_sizes/font_size = 76
+text = "HORDES"
+
+[node name="Subtitle" type="Label" parent="MainLayout/MenuContainer" unique_id=2137634008]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.52, 0.51, 0.56, 1)
+theme_override_font_sizes/font_size = 13
+text = "SURVIVE. UPGRADE. REPEAT."
+
+[node name="TopSpacer" type="Control" parent="MainLayout/MenuContainer" unique_id=1611386316]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+
+[node name="ContinueButton" type="Button" parent="MainLayout/MenuContainer" unique_id=1026408454]
+custom_minimum_size = Vector2(330, 54)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "CONTINUE"
+alignment = 0
+
+[node name="NewRunButton" type="Button" parent="MainLayout/MenuContainer" unique_id=164710600]
+custom_minimum_size = Vector2(330, 54)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "NEW RUN"
+alignment = 0
+
+[node name="UpgradeButton" type="Button" parent="MainLayout/MenuContainer" unique_id=882113606]
+custom_minimum_size = Vector2(330, 54)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "UPGRADES"
+alignment = 0
+
+[node name="SettingsButton" type="Button" parent="MainLayout/MenuContainer" unique_id=2137239788]
+custom_minimum_size = Vector2(330, 54)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "SETTINGS"
+alignment = 0
+
+[node name="BottomSpacer" type="Control" parent="MainLayout/MenuContainer" unique_id=1242049340]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+
+[node name="QuitButton" type="Button" parent="MainLayout/MenuContainer" unique_id=2134188474]
+custom_minimum_size = Vector2(330, 54)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "QUIT"
+alignment = 0
+
+[node name="Footer" type="Label" parent="." unique_id=2122571256]
+layout_mode = 0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 110.0
+offset_top = -65.0
+offset_right = -40.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.42, 0.41, 0.46, 1)
+theme_override_font_sizes/font_size = 13
+text = "H O R D E S   /   SURVIVE THE SWARM"
+
+[node name="SettingsPopup" type="AcceptDialog" parent="." unique_id=1805605001]
+title = "SETTINGS"

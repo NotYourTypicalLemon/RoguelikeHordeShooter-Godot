@@ -103,6 +103,7 @@ radius = 9.219544
 
 [node name="xp_coin" type="Area2D" unique_id=1958868634]
 script = ExtResource("1_bxe74")
+current_xp_reward = 100.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1851565265]
 z_index = 3

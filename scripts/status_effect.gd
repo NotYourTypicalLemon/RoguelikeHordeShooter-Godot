@@ -1,16 +1,15 @@
 class_name StatusEffects
 extends Node2D
-# Lives on an enemy and handles its lingering effects: BURN (damage over time) and SLOW.
-# (Lightning has no lingering state - it is an instant chain, see lightning_chain.gd.)
-# It is a Node2D, not a Node, so the particles it owns follow the enemy's transform.
 
 const BURN_DURATION: float = 3.0
-const BURN_TICK: float = 0.5             # seconds between burn damage ticks
+const DEFAULT_BURN_TICK: float = 0.5
+const MIN_BURN_TICK: float = 0.1
 const SLOW_DURATION: float = 2.5
-const MIN_SPEED_MULT: float = 0.25       # a slow can never take more than 75% of an enemy's speed
-const AURA_OFFSET := Vector2(0, -8)      # where the flames / frost sit relative to the enemy origin
+const MIN_SPEED_MULT: float = 0.25
+const AURA_OFFSET := Vector2(0, -8)
 
 var burn_dps: float = 0.0
+var burn_tick_interval: float = DEFAULT_BURN_TICK
 var slow_amount: float = 0.0
 
 var _enemy: Node2D
@@ -38,11 +37,16 @@ func is_slowed() -> bool:
 	return _slow_left > 0.0
 
 
-# dps = burn damage per second. A stronger burn replaces a weaker one; either way the timer restarts.
+func set_burn_tick_interval(new_interval: float) -> void:
+	burn_tick_interval = clampf(new_interval, MIN_BURN_TICK, 5.0)
+	if _burn_tick_left > burn_tick_interval:
+		_burn_tick_left = burn_tick_interval
+
+
 func apply_burn(dps: float) -> void:
 	burn_dps = maxf(burn_dps if is_burning() else 0.0, dps)
 	if not is_burning():
-		_burn_tick_left = BURN_TICK
+		_burn_tick_left = burn_tick_interval
 	_burn_left = BURN_DURATION
 	if _fire_fx == null:
 		_fire_fx = EffectFx.aura(EffectFx.Kind.FIRE)
@@ -50,7 +54,6 @@ func apply_burn(dps: float) -> void:
 	_fire_fx.emitting = true
 
 
-# amount = 0.35 means "35% slower"
 func apply_slow(amount: float) -> void:
 	slow_amount = maxf(slow_amount if is_slowed() else 0.0, amount)
 	_slow_left = SLOW_DURATION
@@ -60,7 +63,6 @@ func apply_slow(amount: float) -> void:
 	_ice_fx.emitting = true
 
 
-# Multiply an enemy's movement by this (1.0 = normal speed)
 func speed_multiplier() -> float:
 	if not is_slowed():
 		return 1.0
@@ -87,8 +89,8 @@ func _update_burn(delta: float) -> void:
 	_burn_left -= delta
 	_burn_tick_left -= delta
 	if _burn_tick_left <= 0.0:
-		_burn_tick_left += BURN_TICK
-		_enemy.take_status_damage(maxi(1, roundi(burn_dps * BURN_TICK)), EffectFx.color(EffectFx.Kind.FIRE))
+		_burn_tick_left += burn_tick_interval
+		_enemy.take_status_damage(maxi(1, roundi(burn_dps * burn_tick_interval)), EffectFx.color(EffectFx.Kind.FIRE))
 		if _enemy.get("has_died"):
 			return
 	if _burn_left <= 0.0:
@@ -106,24 +108,22 @@ func _update_slow(delta: float) -> void:
 
 
 func _update_look() -> void:
-	# Slow the animation too, so chilled enemies also swing at you slower
 	if _sprite is AnimatedSprite2D:
 		_sprite.speed_scale = speed_multiplier()
 
 	var tint := Color.WHITE
 	if is_burning():
-		var flicker := 0.5 + 0.15 * sin(_time * 18.0)   # fire flickers
+		var flicker := 0.5 + 0.15 * sin(_time * 18.0)
 		tint = tint.lerp(EffectFx.ENEMY_TINTS[EffectFx.Kind.FIRE], flicker)
 	if is_slowed():
 		tint = tint.lerp(EffectFx.ENEMY_TINTS[EffectFx.Kind.ICE], 0.6)
 
 	var tinted := is_burning() or is_slowed()
-	if tinted or _was_tinted:   # also runs once on the frame the effect ends, to restore white
+	if tinted or _was_tinted:
 		_sprite.modulate = tint
 	_was_tinted = tinted
 
 
-# Called when the enemy dies: stop the particles and put the sprite back to normal
 func _clear() -> void:
 	burn_dps = 0.0
 	slow_amount = 0.0

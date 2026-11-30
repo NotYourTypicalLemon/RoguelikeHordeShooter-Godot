@@ -1,0 +1,165 @@
+[gd_scene format=3 uid="uid://ctdjlcvj0ml0l"]
+
+[ext_resource type="Script" uid="uid://cjqrpy3aeuru2" path="res://scripts/game_over.gd" id="1"]
+
+[node name="GameOver" type="Control" unique_id=183565727]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+game_scene_path = "uid://bwogx34520lb3"
+main_menu_scene_path = "uid://bgcyo8jpcivob"
+
+[node name="Background" type="ColorRect" parent="." unique_id=2054492300]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.055, 0.055, 0.075, 1)
+
+[node name="Atmosphere" type="Control" parent="." unique_id=1796686958]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1013970980]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Content" type="VBoxContainer" parent="CenterContainer" unique_id=1436887307]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Eyebrow" type="Label" parent="CenterContainer/Content" unique_id=1455544725]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89, 0.29, 0.31, 1)
+theme_override_font_sizes/font_size = 14
+text = "RUN TERMINATED"
+horizontal_alignment = 1
+
+[node name="Title" type="Label" parent="CenterContainer/Content" unique_id=1713612237]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.9, 0.92, 1)
+theme_override_font_sizes/font_size = 68
+text = "YOU DIED"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="CenterContainer/Content" unique_id=465971561]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.52, 0.51, 0.56, 1)
+theme_override_font_sizes/font_size = 15
+text = "The horde consumed you. Try again."
+horizontal_alignment = 1
+
+[node name="StatsSpacer" type="Control" parent="CenterContainer/Content" unique_id=720414299]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+
+[node name="RunStats" type="HBoxContainer" parent="CenterContainer/Content" unique_id=335103446]
+layout_mode = 2
+theme_override_constants/separation = 34
+alignment = 1
+
+[node name="TimeStat" type="VBoxContainer" parent="CenterContainer/Content/RunStats" unique_id=256263577]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="TimeValue" type="Label" parent="CenterContainer/Content/RunStats/TimeStat" unique_id=788306315]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.9, 0.92, 1)
+theme_override_font_sizes/font_size = 25
+text = "00:00"
+horizontal_alignment = 1
+
+[node name="TimeLabel" type="Label" parent="CenterContainer/Content/RunStats/TimeStat" unique_id=2033059088]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.52, 0.51, 0.56, 1)
+theme_override_font_sizes/font_size = 11
+text = "TIME SURVIVED"
+horizontal_alignment = 1
+
+[node name="KillsStat" type="VBoxContainer" parent="CenterContainer/Content/RunStats" unique_id=777254925]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="KillsValue" type="Label" parent="CenterContainer/Content/RunStats/KillsStat" unique_id=1202321656]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.9, 0.92, 1)
+theme_override_font_sizes/font_size = 25
+text = "0"
+horizontal_alignment = 1
+
+[node name="KillsLabel" type="Label" parent="CenterContainer/Content/RunStats/KillsStat" unique_id=1915857964]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.52, 0.51, 0.56, 1)
+theme_override_font_sizes/font_size = 11
+text = "ENEMIES KILLED"
+horizontal_alignment = 1
+
+[node name="LevelStat" type="VBoxContainer" parent="CenterContainer/Content/RunStats" unique_id=1799469766]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="LevelValue" type="Label" parent="CenterContainer/Content/RunStats/LevelStat" unique_id=1163367532]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.9, 0.92, 1)
+theme_override_font_sizes/font_size = 25
+text = "1"
+horizontal_alignment = 1
+
+[node name="LevelLabel" type="Label" parent="CenterContainer/Content/RunStats/LevelStat" unique_id=158011714]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.52, 0.51, 0.56, 1)
+theme_override_font_sizes/font_size = 11
+text = "PLAYER LEVEL"
+horizontal_alignment = 1
+
+[node name="ButtonSpacer" type="Control" parent="CenterContainer/Content" unique_id=1657151413]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+
+[node name="RestartButton" type="Button" parent="CenterContainer/Content" unique_id=1913761740]
+custom_minimum_size = Vector2(300, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "RESTART RUN"
+
+[node name="MainMenuButton" type="Button" parent="CenterContainer/Content" unique_id=1728894532]
+custom_minimum_size = Vector2(300, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "MAIN MENU"
+
+[node name="QuitButton" type="Button" parent="CenterContainer/Content" unique_id=2118613131]
+custom_minimum_size = Vector2(300, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "QUIT TO DESKTOP"
+
+[node name="Footer" type="Label" parent="." unique_id=595850759]
+layout_mode = 0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = -45.0
+offset_right = -30.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.42, 0.41, 0.46, 1)
+theme_override_font_sizes/font_size = 12
+text = "H O R D E S"
+horizontal_alignment = 1

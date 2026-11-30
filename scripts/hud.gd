@@ -1,14 +1,6 @@
 extends CanvasLayer
-# The in-game HUD, built entirely in code. It WATCHES the player's variables instead of listening
-# for signals, so it works with player_handling.gd exactly as it is.
-#
-#   top-left   level badge + health bar + XP bar
-#   top-right  wave / time / kills chips, and a status line ("12 enemies" / "Next wave in 4")
-#   centre     wave banners
-#   left       stats panel, shown while TAB is held
-#   edges      red vignette when health is low or you get hit
 
-const ICON_DIR := "res://hud_icons/"          # heart.png, skull.png, wave.png, clock.png
+const ICON_DIR := "res://hud_icons/"
 
 const GOLD := Color("ffc928")
 const PANEL_BG := Color(0.055, 0.063, 0.078, 0.85)
@@ -18,11 +10,11 @@ const TEXT_DIM := Color("8b94a1")
 const HP_RED := Color("e5484d")
 const XP_BLUE := Color("3fb6ff")
 const CLEAR_GREEN := Color("5ad45a")
-const LOW_HP_RATIO: float = 0.3               # below this fraction of health the screen edges pulse red
+const LOW_HP_RATIO: float = 0.3
 
 var player: Node2D
-var spawn_manager: Node                       # found automatically (the node that has `wave_number`)
-var s: float = 1.0                            # UI scale, from the viewport height
+var spawn_manager: Node
+var s: float = 1.0
 
 var root: Control
 var hp_bar: HudBar
@@ -37,6 +29,9 @@ var kills_label: Label
 var status_label: Label
 var banner_box: CenterContainer
 var banner_title: Label
+var boss_box: VBoxContainer
+var boss_name_label: Label
+var boss_hp_bar: HudBar
 var stats_panel: StatsPanel
 
 var _synced: bool = false
@@ -54,16 +49,16 @@ var _vignette_flash: float = 0.0
 var _banner_tween: Tween
 var _stats_tween: Tween
 var _stats_visible: bool = false
+var _active_boss: Node2D = null
 
 
 func _ready() -> void:
-	# Keep animating while the upgrade screen has the game paused (the XP bar fills behind it)
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	layer = 5   # below the upgrade screen (layer 10)
+	layer = 5
 	s = clampf(get_viewport().get_visible_rect().size.y / 648.0, 0.5, 2.0)
 	_build()
 	get_tree().node_added.connect(_on_node_added)
-	_find_nodes.call_deferred()   # after one frame, so the player / spawn manager have run their _ready
+	_find_nodes.call_deferred()
 
 
 func _find_nodes() -> void:
@@ -89,18 +84,17 @@ func _process(delta: float) -> void:
 		return
 	var dead: bool = player.get("has_died")
 	if not get_tree().paused and not dead:
-		_run_time += delta   # the clock stops while the upgrade screen is open
+		_run_time += delta
 	_sync_health(false)
 	_sync_xp(false)
 	_sync_wave()
+	_sync_boss_bar()
 	_update_time()
 	_update_low_health(delta, dead)
 	_set_stats_visible(Input.is_key_pressed(KEY_TAB))
 	if _stats_visible and Engine.get_frames_drawn() % 12 == 0:
 		stats_panel.refresh(player.get("gun"))
 
-
-# ================================================================ building
 
 func _icon(file_name: String) -> Texture2D:
 	var path := ICON_DIR + file_name + ".png"
@@ -141,14 +135,14 @@ func _build() -> void:
 	_build_top_left()
 	_build_top_right()
 	_build_banner()
+	_build_boss_bar()
 	_build_stats()
 	_build_hint()
 
 
-# Red screen edges: pulses when health is low, flashes when you get hit
 func _build_vignette() -> void:
 	var g := Gradient.new()
-	g.offsets = PackedFloat32Array([0.0, 0.78, 1.0])   # the middle 78% stays clear, only the edges tint
+	g.offsets = PackedFloat32Array([0.0, 0.78, 1.0])
 	g.colors = PackedColorArray([Color(0.9, 0.05, 0.08, 0.0), Color(0.9, 0.05, 0.08, 0.0), Color(0.9, 0.05, 0.08, 0.85)])
 	var tex := GradientTexture2D.new()
 	tex.gradient = g
@@ -180,7 +174,6 @@ func _build_top_left() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.add_child(row)
 
-	# --- level badge ---
 	level_badge = PanelContainer.new()
 	level_badge.custom_minimum_size = Vector2(58, 58) * s
 	level_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -205,7 +198,6 @@ func _build_top_left() -> void:
 	level_number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	badge_box.add_child(level_number)
 
-	# --- bars ---
 	var bars := VBoxContainer.new()
 	bars.add_theme_constant_override("separation", int(6 * s))
 	bars.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -232,7 +224,7 @@ func _build_top_left() -> void:
 	hp_bar.inset = 3.0 * s
 	hp_bar.font_size = int(14 * s)
 	hp_bar.trail_color = Color("f4f1ea", 0.85)
-	var grad := Gradient.new()   # red when low -> orange -> green when full
+	var grad := Gradient.new()
 	grad.offsets = PackedFloat32Array([0.0, 0.3, 0.6, 1.0])
 	grad.colors = PackedColorArray([Color("e5484d"), Color("f0883e"), Color("e7c94a"), Color("5ad45a")])
 	hp_bar.fill_gradient = grad
@@ -240,10 +232,10 @@ func _build_top_left() -> void:
 	hp_row.add_child(hp_bar)
 
 	var xp_row := HBoxContainer.new()
-	xp_row.add_theme_constant_override("separation", 0)   # no gap, so the XP bar lines up exactly with the HP bar
+	xp_row.add_theme_constant_override("separation", 0)
 	xp_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bars.add_child(xp_row)
-	var spacer := Control.new()   # lines the XP bar up with the HP bar (skips the heart's width)
+	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2((24 + 6) * s, 0)
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	xp_row.add_child(spacer)
@@ -289,7 +281,7 @@ func _build_top_right() -> void:
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side in ["right", "top"]:
 		margin.add_theme_constant_override("margin_" + side, int(20 * s))
-	margin.grow_horizontal = Control.GROW_DIRECTION_BEGIN   # grow leftwards from the right edge
+	margin.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	root.add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 
@@ -327,6 +319,38 @@ func _build_banner() -> void:
 	banner_box.add_child(banner_title)
 
 
+func _build_boss_bar() -> void:
+	boss_box = VBoxContainer.new()
+	boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	boss_box.add_theme_constant_override("separation", int(4 * s))
+	boss_box.visible = false
+	root.add_child(boss_box)
+
+	boss_name_label = _label("BOSS", 15, Color("ff5c5c"))
+	boss_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	boss_box.add_child(boss_name_label)
+
+	var center_bar := CenterContainer.new()
+	center_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	boss_box.add_child(center_bar)
+
+	boss_hp_bar = HudBar.new()
+	boss_hp_bar.custom_minimum_size = Vector2(360, 22) * s
+	boss_hp_bar.corner = 7.0 * s
+	boss_hp_bar.inset = 3.0 * s
+	boss_hp_bar.font_size = int(12 * s)
+	boss_hp_bar.trail_color = Color("ffd97d", 0.85)
+	var bgrad := Gradient.new()
+	bgrad.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+	bgrad.colors = PackedColorArray([Color("9e1b24"), Color("d9383a"), Color("ff5c5c")])
+	boss_hp_bar.fill_gradient = bgrad
+	boss_hp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center_bar.add_child(boss_hp_bar)
+
+	boss_box.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	boss_box.offset_top = 64.0 * s
+
+
 func _build_stats() -> void:
 	var margin := MarginContainer.new()
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -353,14 +377,12 @@ func _build_hint() -> void:
 	margin.add_child(hint)
 
 
-# ================================================================ syncing with the player
-
 func _sync_health(instant: bool) -> void:
 	var hp: int = maxi(0, player.player_current_health)
 	var max_hp: int = player.player_max_health
 	if hp == _last_hp and max_hp == _last_max_hp:
 		return
-	hp_bar.ticks = clampi(int(max_hp / 25.0), 0, 20)   # a divider every 25 HP
+	hp_bar.ticks = clampi(int(max_hp / 25.0), 0, 20)
 	hp_bar.text = "%d / %d" % [hp, max_hp]
 	hp_bar.set_ratio(float(hp) / maxf(max_hp, 1.0), instant)
 	if not instant and hp < _last_hp:
@@ -380,7 +402,7 @@ func _sync_xp(instant: bool) -> void:
 	xp_bar.text = "%d / %d" % [floori(xp), ceili(need)]
 	if not instant and level != _last_level:
 		level_number.text = str(level)
-		xp_bar.wrap_to(xp / need)   # fills up, flashes, restarts at the new level
+		xp_bar.wrap_to(xp / need)
 		_pop(level_badge, 1.4)
 	else:
 		level_number.text = str(level)
@@ -395,8 +417,17 @@ func _sync_wave() -> void:
 	var wave: int = spawn_manager.wave_number
 	var finished: bool = spawn_manager.wave_finished
 	if wave != _last_wave:
-		wave_label.text = "WAVE %d" % wave
-		_show_banner("WAVE %d" % wave, GOLD)
+		var is_boss_wave := false
+		if "boss_wave_interval" in spawn_manager:
+			var interval: int = int(spawn_manager.get("boss_wave_interval"))
+			if interval > 0 and wave > 0 and wave % interval == 0:
+				is_boss_wave = true
+
+		wave_label.text = ("BOSS %d" if is_boss_wave else "WAVE %d") % wave
+		if is_boss_wave:
+			_show_banner("BOSS WAVE %d" % wave, Color("ff4d4d"))
+		else:
+			_show_banner("WAVE %d" % wave, GOLD)
 		_pop(wave_chip, 1.2)
 		_last_wave = wave
 	if finished != _last_wave_finished:
@@ -413,6 +444,34 @@ func _sync_wave() -> void:
 		status_label.add_theme_color_override("font_color", TEXT_DIM)
 
 
+func _sync_boss_bar() -> void:
+	if not is_instance_valid(_active_boss) or _active_boss.get("has_died") == true or not _active_boss.is_inside_tree():
+		_active_boss = null
+		for b in get_tree().get_nodes_in_group("boss"):
+			if is_instance_valid(b) and b.get("has_died") != true and b.is_inside_tree():
+				_active_boss = b as Node2D
+				break
+
+	if _active_boss == null:
+		boss_box.visible = false
+		return
+
+	var data: Resource = _active_boss.get("enemy_data")
+	var max_hp: float = maxf(float(data.get("enemy_max_health")) if data != null else 100.0, 1.0)
+	var cur_hp: float = maxf(float(_active_boss.get("enemy_current_health")), 0.0)
+	var boss_title: String = String(data.get("enemy_name")) if data != null else "BOSS"
+
+	if not boss_box.visible:
+		boss_name_label.text = boss_title
+		boss_hp_bar.text = "%d / %d" % [ceili(cur_hp), roundi(max_hp)]
+		boss_hp_bar.set_ratio(cur_hp / max_hp, true)
+		boss_box.visible = true
+	else:
+		boss_name_label.text = boss_title
+		boss_hp_bar.text = "%d / %d" % [ceili(cur_hp), roundi(max_hp)]
+		boss_hp_bar.set_ratio(cur_hp / max_hp, false)
+
+
 func _update_time() -> void:
 	var seconds := int(_run_time)
 	if seconds == _last_seconds:
@@ -421,7 +480,6 @@ func _update_time() -> void:
 	time_label.text = "%02d:%02d" % [seconds / 60, seconds % 60]
 
 
-# Enemies announce themselves by having a `died` signal; that is how we count kills
 func _on_node_added(node: Node) -> void:
 	if node == player or not node.has_signal("died"):
 		return
@@ -436,21 +494,17 @@ func _on_enemy_died(_power_cost: float) -> void:
 	_pop(kills_label.get_parent().get_parent(), 1.15)
 
 
-# ================================================================ feedback
-
-# Red edges: pulse faster and stronger the lower your health gets
 func _update_low_health(delta: float, dead: bool) -> void:
 	var ratio: float = float(maxi(0, player.player_current_health)) / maxf(player.player_max_health, 1.0)
 	var low := 0.0
 	if ratio < LOW_HP_RATIO and not dead:
-		low = (LOW_HP_RATIO - ratio) / LOW_HP_RATIO   # 0 at the threshold -> 1 at zero health
+		low = (LOW_HP_RATIO - ratio) / LOW_HP_RATIO
 	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * (4.0 + 5.0 * low))
 	_vignette_flash = maxf(0.0, _vignette_flash - delta * 2.5)
 	vignette.modulate.a = clampf(maxf(low * (0.2 + 0.5 * pulse), _vignette_flash * 0.5), 0.0, 1.0)
 	hp_bar.border_color = Color("2c3240").lerp(HP_RED, low * pulse)
 
 
-# Scale-pop a control and let it settle (used for the badge, chips, ...)
 func _pop(control: Control, amount: float) -> void:
 	control.pivot_offset = control.size / 2.0
 	var t := control.create_tween()

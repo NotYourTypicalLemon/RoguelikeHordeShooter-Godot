@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_3j7g4")
 title = "Heavy Bullets"
-description = "+{v} damage"
-tier_values = Array[float]([5.0, 15.0, 30.0, 45.0])
+description = "+{v}% damage"
+mode = 1
+tier_values = Array[float]([1.2, 1.5, 1.7, 2.0])
 metadata/_custom_type_script = "uid://cu8urvr1j540r"

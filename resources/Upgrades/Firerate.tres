@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_exgwb")
 title = "H&K Mechanics"
-description = "+{v} firerate"
+description = "+{v}% firerate"
 stat = 1
 mode = 1
-tier_values = Array[float]([0.7, 0.5, 0.3, 0.1])
+tier_values = Array[float]([0.8, 0.7, 0.5, 0.3])
 metadata/_custom_type_script = "uid://cu8urvr1j540r"
