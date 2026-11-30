@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3 uid="uid://c0hpss87ayd0x"]
+
+[ext_resource type="Script" uid="uid://cu8urvr1j540r" path="res://scripts/Upgrade_data.gd" id="1_3j7g4"]
+
+[resource]
+script = ExtResource("1_3j7g4")
+title = "Heavy Bullets"
+description = "+{v} damage"
+tier_values = Array[float]([5.0, 15.0, 30.0, 45.0])
+metadata/_custom_type_script = "uid://cu8urvr1j540r"

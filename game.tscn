@@ -11,9 +11,16 @@
 [ext_resource type="Resource" uid="uid://boqvqhr0xpmto" path="res://resources/Enemies/soldier.tres" id="9_hve3p"]
 [ext_resource type="PackedScene" path="res://upgrade_screen.tscn" id="10_iotsf"]
 [ext_resource type="Script" uid="uid://cu8urvr1j540r" path="res://scripts/Upgrade_data.gd" id="11_lc2xo"]
-[ext_resource type="Resource" uid="uid://6a24lpgcyewg" path="res://resources/Weapons/Upgrades/test2.tres" id="12_215e1"]
-[ext_resource type="Resource" uid="uid://bdcaqax3070lp" path="res://resources/Weapons/Upgrades/test3.tres" id="13_7sc4i"]
-[ext_resource type="Resource" uid="uid://cdfppjat4li1r" path="res://resources/Weapons/Upgrades/test.tres" id="14_80cx4"]
+[ext_resource type="Resource" uid="uid://bxtoivrqphof" path="res://resources/Upgrades/Crit_chance.tres" id="12_e36ub"]
+[ext_resource type="Resource" uid="uid://bkcyxnc76oukk" path="res://resources/Upgrades/Crit_dmg.tres" id="13_hb5m1"]
+[ext_resource type="Resource" uid="uid://c0hpss87ayd0x" path="res://resources/Upgrades/Damage.tres" id="14_x5p1p"]
+[ext_resource type="PackedScene" path="res://hud.tscn" id="15_7sc4i"]
+[ext_resource type="Resource" uid="uid://cx2qani1egv6k" path="res://resources/Upgrades/Fire.tres" id="15_qhcbd"]
+[ext_resource type="Resource" uid="uid://bqr386kkl1b77" path="res://resources/Upgrades/Ice.tres" id="16_f1jbl"]
+[ext_resource type="Resource" uid="uid://dhplxkgmphpvn" path="res://resources/Upgrades/Lightning.tres" id="17_vaj68"]
+[ext_resource type="Resource" uid="uid://o4t4v1r6613g" path="res://resources/Upgrades/Multishot_chance.tres" id="18_i2p71"]
+[ext_resource type="Resource" uid="uid://b7fher7v303wf" path="res://resources/Upgrades/Pierce.tres" id="19_xa8c5"]
+[ext_resource type="Resource" uid="uid://b065qf6k74x8n" path="res://resources/Upgrades/Firerate.tres" id="20_hb5m1"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_eow3j"]
 texture = ExtResource("6_ryrav")
@@ -234,4 +241,6 @@ position = Vector2(-631, -14)
 
 [node name="UpgradeScreen" parent="." unique_id=179834580 instance=ExtResource("10_iotsf")]
 visible = false
-upgrade_pool = Array[ExtResource("11_lc2xo")]([ExtResource("12_215e1"), ExtResource("13_7sc4i"), ExtResource("14_80cx4")])
+upgrade_pool = Array[ExtResource("11_lc2xo")]([ExtResource("12_e36ub"), ExtResource("13_hb5m1"), ExtResource("14_x5p1p"), ExtResource("15_qhcbd"), ExtResource("16_f1jbl"), ExtResource("17_vaj68"), ExtResource("18_i2p71"), ExtResource("19_xa8c5"), ExtResource("20_hb5m1")])
+
+[node name="HUD" parent="." unique_id=900023882 instance=ExtResource("15_7sc4i")]

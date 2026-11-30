@@ -11,4 +11,7 @@ multishot_multiplier = 2
 pierecing_count = 0
 screen_shake_amount = 1.2
 bullet_speed = 700.0
+burn_damage_ratio = 0.1
+chain_count = 1
+chain_damage_ratio = 0.2
 metadata/_custom_type_script = "uid://bp0dqj66ncn1n"

@@ -167,13 +167,14 @@ func _crit_camera_shake(crit_tier: int) -> void:
 func die() -> void:
 	collision_shape_2d.set_deferred("disabled", true)
 	has_died = true
+	remove_from_group("enemy")
+
 	is_attacking = false
 	velocity = Vector2.ZERO
 	animated_sprite_2d.play("die")
 	despawn_after_time.start()
 	died.emit(enemy_data.spawn_cost)
 	spawn_xp_coin()
-
 
 func spawn_xp_coin() -> void:
 	var coin = XP_COIN.instantiate()
